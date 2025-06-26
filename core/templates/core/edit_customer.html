@@ -1,0 +1,728 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Edit Customer - Bergen Bark & Baths{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-customer-section {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        padding: 2rem;
+        margin: 2rem auto;
+        max-width: 1000px;
+        width: 95%;
+    }
+    .edit-customer-header {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1.5rem;
+    }
+    
+    .edit-customer-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    .edit-customer-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+    .form-row {
+        display: flex;
+        flex-wrap: wrap;
+        margin-right: -15px;
+        margin-left: -15px;
+    }
+    .form-column {
+        flex: 0 0 50%;
+        max-width: 50%;
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #495057;
+    }
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        font-size: 1rem;
+        box-sizing: border-box;
+    }
+    
+    /* Prevent textareas from causing their own scrollbars unless needed */
+    textarea.form-control {
+        resize: vertical;
+        max-height: 150px;
+    }
+    .form-section {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .form-section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 1rem;
+    }
+    
+    .profile-picture-container {
+        width: 200px;
+        height: 200px;
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 0 auto 1rem auto;
+        position: relative;
+        border: 1px solid #ced4da;
+        background-color: #f8f9fa;
+    }
+    
+    .profile-picture {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .profile-picture-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        color: #adb5bd;
+    }
+    
+    .upload-picture-btn {
+        background-color: #00A3FF;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        margin: 0.5rem auto 1.5rem auto;
+        width: 200px;
+        text-align: center;
+        display: block;
+    }
+    
+    .upload-picture-btn:hover {
+        background-color: #0084d1;
+    }
+    
+    .checkbox-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .custom-checkbox {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+    }
+    
+    .custom-checkbox input {
+        margin-right: 0.5rem;
+    }
+    
+    .messages {
+        margin-bottom: 1.5rem;
+    }
+    
+    .alert {
+        padding: 0.75rem 1.25rem;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        border-radius: 0.25rem;
+    }
+    
+    .alert-success {
+        color: #155724;
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+    }
+    
+    .alert-error {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+    }
+    .btn-primary {
+        background: #00A3FF;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-primary:hover {
+        background: #007cbf;
+    }
+    
+    .btn-edit {
+        background: #00A3FF;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.4rem 0.75rem;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-edit:hover {
+        background: #007cbf;
+    }
+    .btn-secondary {
+        background: #6c757d;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        margin-right: 0.5rem;
+        transition: background 0.2s;
+    }
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+    .btn-danger {
+        background: #dc3545;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-danger:hover {
+        background: #bd2130;
+    }
+    
+    /* Custom Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    
+    .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    .modal-container {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        width: 90%;
+        max-width: 450px;
+        padding: 1.5rem;
+        transform: translateY(-20px);
+        transition: transform 0.3s ease;
+    }
+    
+    .modal-overlay.active .modal-container {
+        transform: translateY(0);
+    }
+    
+    .modal-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .modal-icon {
+        color: #dc3545;
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+    }
+    
+    .modal-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2C3E50;
+    }
+    
+    .modal-body {
+        margin-bottom: 1.5rem;
+        color: #495057;
+    }
+    
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+    
+    .modal-btn {
+        border: none;
+        border-radius: 6px;
+        padding: 0.6rem 1.2rem;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: background 0.2s;
+    }
+    
+    .modal-btn-cancel {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .modal-btn-cancel:hover {
+        background: #5a6268;
+    }
+    
+    .modal-btn-confirm {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .modal-btn-confirm:hover {
+        background: #bd2130;
+    }
+    .pet-info {
+        margin-top: 2rem;
+        border-top: 1px solid #e9ecef;
+        padding-top: 1.5rem;
+    }
+    .pet-info-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    .pet-info-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2C3E50;
+    }
+    .pet-card {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: calc(50% - 0.5rem);
+        box-sizing: border-box;
+    }
+    .pet-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 8px;
+        object-fit: cover;
+    }
+    .pet-avatar-placeholder {
+        width: 64px;
+        height: 64px;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: #adb5bd;
+        border: 1px solid #e3e3e3;
+    }
+    .pet-details {
+        flex: 1;
+    }
+    .pet-name {
+        font-weight: 500;
+        color: #2C3E50;
+        font-size: 1.1rem;
+    }
+    .pet-breed {
+        color: #6C757D;
+    }
+    .pet-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .pet-actions button, .pet-actions a.btn-edit {
+        background: #00A3FF;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.4rem 0.75rem;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .pet-actions button:hover, .pet-actions a.btn-edit:hover {
+        background: #007cbf;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-start" style="min-height: 100%; background: #f8f9fa; width: 100%;">
+    <div class="edit-customer-section">
+        <div class="edit-customer-header">
+            <div class="edit-customer-title">{% if just_added %}Customer Added{% else %}Edit Customer{% endif %}</div>
+            <div class="edit-customer-actions">
+                <a href="{% url 'customers' %}" class="btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Customers
+                </a>
+                <div>
+                    <button type="submit" form="customer-form" class="btn-primary">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                    <button type="button" class="btn-danger" id="delete-customer-btn">
+                        <i class="bi bi-trash"></i> Delete Customer
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <form method="post" action="{% url 'edit_customer' customer.id %}" enctype="multipart/form-data" id="customer-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h3 class="form-section-title">Personal Information</h3>
+                <div class="form-row">
+                    <div class="form-column" style="flex: 0 0 40%; max-width: 40%;">
+                        <div class="profile-picture-container" id="profilePictureContainer">
+                            {% if customer.avatar %}
+                                <img src="{{ customer.avatar.url }}" alt="{{ customer.name }}" class="profile-picture" id="profilePreview">
+                            {% else %}
+                                <div class="profile-picture-placeholder" id="profilePlaceholder">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <label class="upload-picture-btn" for="avatar" id="uploadButtonLabel">
+                            {% if customer.avatar %}
+                                Change Picture
+                            {% else %}
+                                Upload Picture
+                            {% endif %}
+                        </label>
+                        <input type="file" id="avatar" name="avatar" style="display: none;" accept="image/*">
+                    </div>
+                    <div class="form-column" style="flex: 0 0 60%; max-width: 60%;">
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" name="name" class="form-control" value="{{ customer.name }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" class="form-control" value="{% if customer.email != 'None' and customer.email %}{{ customer.email }}{% endif %}" placeholder="example@email.com">
+                        </div>
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="receive_promotions" {% if customer.receive_promotions %}checked{% endif %}>
+                                    Receive promotional emails
+                                </label>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="receive_appointment_reminders" {% if customer.receive_appointment_reminders %}checked{% endif %}>
+                                    Receive appointment reminders
+                                </label>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="receive_appointment_confirmations" {% if customer.receive_appointment_confirmations %}checked{% endif %}>
+                                    Receive appointment confirmations
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-column">
+                        <div class="form-group">
+                            <label for="phone">Primary Phone *</label>
+                            <input type="tel" id="phone" name="phone" class="form-control phone-input" placeholder="(555) 555-5555" value="{{ customer.phone }}" required pattern="\(\d{3}\)\s\d{3}-\d{4}|\d{10}" title="Please enter a valid 10-digit phone number">
+                        </div>
+                    </div>
+                    <div class="form-column">
+                        <div class="form-group">
+                            <label for="second_phone">Secondary Phone (Optional)</label>
+                            <input type="tel" id="second_phone" name="second_phone" class="form-control phone-input" value="{{ customer.second_phone }}" placeholder="(555) 555-5555">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-column">
+                        <div class="form-group">
+                            <label for="address">Address</label>
+                            <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter customer address">{% if customer.address and customer.address != 'None' %}{{ customer.address }}{% endif %}</textarea>
+                        </div>
+                    </div>
+                    <div class="form-column">
+                        <div class="form-group">
+                            <label for="notes">Notes</label>
+                            <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Enter notes about this customer">{% if customer.notes and customer.notes != 'None' %}{{ customer.notes }}{% endif %}</textarea>
+                        </div>
+                    </div>
+                </div>
+                
+
+            </div>
+            
+            <div class="form-section">
+                <h3 class="form-section-title">Pets</h3>
+                <div class="pet-info-header">
+                    <a href="{% url 'add_pet' customer.id %}" class="btn-primary"><i class="bi bi-plus-circle"></i> Add Pet</a>
+                </div>
+                
+                <div class="form-row">
+                    <div style="display: flex; flex-wrap: wrap; gap: 1rem; width: 100%;">
+                        {% if pets %}
+                            {% for pet in pets %}
+                            <div class="pet-card">
+                                {% if pet.avatar %}
+                                    <img src="{{ pet.avatar.url }}" alt="{{ pet.name }}" class="pet-avatar">
+                                {% else %}
+                                    <img src="{% static 'images/logo.png' %}" alt="{{ pet.name }}" class="pet-avatar">
+                                {% endif %}
+                                <div class="pet-details">
+                                    <div class="pet-name">{{ pet.name }}</div>
+                                    <div class="pet-breed">{{ pet.breed }}</div>
+                                </div>
+                                <div class="pet-actions">
+                                    <a href="{% url 'edit_pet' pet.id %}" class="btn-edit">Edit</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p>No pets added yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Save button moved to the top -->
+        </form>
+    </div>
+</div>
+
+<!-- Custom Delete Confirmation Modal -->
+<div id="delete-modal" class="modal-overlay">
+    <div class="modal-container">
+        <div class="modal-header">
+            <div class="modal-icon">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div class="modal-title">Confirm Deletion</div>
+        </div>
+        <div class="modal-body">
+            Are you sure you want to delete the customer "<span id="customer-name-placeholder"></span>"? This action cannot be undone.
+        </div>
+        <div class="modal-footer">
+            <button id="modal-cancel" class="modal-btn modal-btn-cancel">Cancel</button>
+            <button id="modal-confirm" class="modal-btn modal-btn-confirm">Delete</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Custom delete modal functionality
+        const deleteBtn = document.getElementById('delete-customer-btn');
+        const deleteModal = document.getElementById('delete-modal');
+        const modalCancel = document.getElementById('modal-cancel');
+        const modalConfirm = document.getElementById('modal-confirm');
+        const customerNamePlaceholder = document.getElementById('customer-name-placeholder');
+        
+        if (deleteBtn && deleteModal) {
+            // Open modal when delete button is clicked
+            deleteBtn.addEventListener('click', function() {
+                const customerName = document.getElementById('name').value;
+                customerNamePlaceholder.textContent = customerName;
+                deleteModal.classList.add('active');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            });
+            
+            // Close modal when cancel button is clicked
+            modalCancel.addEventListener('click', function() {
+                deleteModal.classList.remove('active');
+                document.body.style.overflow = ''; // Restore scrolling
+            });
+            
+            // Handle delete confirmation
+            modalConfirm.addEventListener('click', function() {
+                // Create and submit a form to delete the customer
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '{% url "delete_customer" customer.id %}';
+                
+                // Add CSRF token
+                const csrfToken = document.createElement('input');
+                csrfToken.type = 'hidden';
+                csrfToken.name = 'csrfmiddlewaretoken';
+                csrfToken.value = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                form.appendChild(csrfToken);
+                
+                document.body.appendChild(form);
+                form.submit();
+            });
+            
+            // Close modal when clicking outside
+            deleteModal.addEventListener('click', function(e) {
+                if (e.target === deleteModal) {
+                    deleteModal.classList.remove('active');
+                    document.body.style.overflow = ''; // Restore scrolling
+                }
+            });
+        }
+        // Handle phone input formatting
+        const phoneInputs = document.querySelectorAll('.phone-input');
+        
+        phoneInputs.forEach(input => {
+            // Format on initial load if there's a value
+            if (input.value) {
+                input.value = formatPhoneNumber(input.value);
+            }
+            
+            // Format on input
+            input.addEventListener('input', function(e) {
+                const value = e.target.value.replace(/\D/g, '');
+                if (value.length > 0) {
+                    e.target.value = formatPhoneNumber(value);
+                }
+            });
+            
+            // Clear placeholder on focus
+            input.addEventListener('focus', function(e) {
+                if (e.target.value === '') {
+                    e.target.placeholder = '';
+                }
+            });
+            
+            // Restore placeholder on blur if empty
+            input.addEventListener('blur', function(e) {
+                if (e.target.value === '') {
+                    e.target.placeholder = '(555) 555-5555';
+                }
+            });
+        });
+        
+        // File input handling for profile picture with live preview
+        const fileInput = document.getElementById('avatar');
+        const uploadButton = document.querySelector('.upload-picture-btn');
+        const profilePreview = document.getElementById('profilePreview');
+        const profilePlaceholder = document.getElementById('profilePlaceholder');
+        const profileContainer = document.getElementById('profilePictureContainer');
+        
+        fileInput.addEventListener('change', function() {
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                // Keep the button text as 'Change Picture'
+                // Don't change the button text to the filename
+                
+                // Create preview of the image
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // If there's already a preview image, update it
+                    if (profilePreview) {
+                        profilePreview.src = e.target.result;
+                        if (profilePlaceholder) {
+                            profilePlaceholder.style.display = 'none';
+                        }
+                    } else {
+                        // If there's no preview image yet, create one
+                        if (profilePlaceholder) {
+                            profilePlaceholder.style.display = 'none';
+                        }
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.id = 'profilePreview';
+                        img.className = 'profile-picture';
+                        img.alt = 'Customer Profile';
+                        profileContainer.appendChild(img);
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Function to format phone number as (XXX) XXX-XXXX
+        function formatPhoneNumber(value) {
+            if (!value) return value;
+            
+            const phoneNumber = value.replace(/\D/g, '');
+            const phoneNumberLength = phoneNumber.length;
+            
+            if (phoneNumberLength < 4) {
+                return phoneNumber;
+            } else if (phoneNumberLength < 7) {
+                return `(${phoneNumber.slice(0, 3)}) ${phoneNumber.slice(3)}`;
+            }
+            
+            return `(${phoneNumber.slice(0, 3)}) ${phoneNumber.slice(3, 6)}-${phoneNumber.slice(6, 10)}`;
+        }
+        
+        // Add form validation for phone numbers
+        document.getElementById('customer-form').addEventListener('submit', function(e) {
+            const phoneInput = document.getElementById('phone');
+            const phoneValue = phoneInput.value.replace(/\D/g, '');
+            
+            // Check if phone number has 10 digits
+            if (phoneValue.length !== 10) {
+                e.preventDefault();
+                alert('Please enter a valid 10-digit phone number');
+                phoneInput.focus();
+                return false;
+            }
+            
+            // Format the phone number properly before submission
+            phoneInput.value = formatPhoneNumber(phoneValue);
+            return true;
+        });
+    });
+</script>
+{% endblock %}

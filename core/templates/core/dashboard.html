@@ -1,0 +1,357 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Bergen Bark & Baths{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        /* Color Variables */
+        --primary-blue: #00A3FF;
+        --sidebar-bg: #ffffff;
+        --main-bg: #F8F9FA;
+        --card-bg: #ffffff;
+        --text-primary: #2C3E50;
+        --text-secondary: #6C757D;
+        --border-color: #E9ECEF;
+    }
+
+    /* Layout */
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        background-color: var(--main-bg);
+    }
+
+    /* Sidebar */
+    .sidebar {
+        position: fixed;
+        top: var(--topbar-height);
+        left: 0;
+        width: var(--sidebar-width);
+        height: calc(100vh - var(--topbar-height));
+        background-color: #fff;
+        box-shadow: 2px 0 4px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+        z-index: 1020;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        padding: 1rem 0;
+        margin: 0;
+    }
+
+    .sidebar-menu-item {
+        padding: 0.5rem 1rem;
+    }
+
+    .sidebar-menu-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        color: #555;
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .sidebar-menu-link:hover {
+        background-color: #f0f0f0;
+        color: #333;
+    }
+
+    .sidebar-menu-link.active {
+        background-color: #e3f2fd;
+        color: #0d6efd;
+    }
+
+    .sidebar-menu-link i {
+        font-size: 1.25rem;
+    }
+
+    body.sidebar-collapsed .sidebar {
+        transform: translateX(-100%);
+    }
+
+    /* Main Content */
+    .main-content {
+        margin-left: 250px;
+        flex: 1;
+        padding: 2rem;
+        transition: all 0.3s ease;
+    }
+
+    /* Header */
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background-color: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .search-bar {
+        flex: 1;
+        max-width: 600px;
+        margin: 0 2rem;
+        position: relative;
+    }
+
+    .search-bar input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background-color: var(--main-bg);
+        transition: all 0.3s ease;
+    }
+
+    .search-bar svg {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .header-icon {
+        padding: 0.5rem;
+        border-radius: 8px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .header-icon:hover {
+        background-color: var(--main-bg);
+        color: var(--primary-blue);
+    }
+
+    /* User Account Dropdown */
+    .user-account {
+        position: relative;
+    }
+
+    .user-account-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem;
+        border: none;
+        background: none;
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+
+    .user-account-btn:hover {
+        color: var(--primary-blue);
+    }
+
+    .user-account-dropdown {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        min-width: 200px;
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        display: none;
+        z-index: 1000;
+    }
+
+    .user-account-dropdown.show {
+        display: block;
+    }
+
+    .user-account-dropdown a {
+        display: block;
+        padding: 0.75rem 1rem;
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .user-account-dropdown a:hover {
+        background-color: var(--main-bg);
+        color: var(--primary-blue);
+    }
+
+    /* Appointments Section */
+    .appointments-section {
+        background-color: var(--card-bg);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .appointment-card {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .appointment-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .dog-image {
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        object-fit: cover;
+        margin-right: 1rem;
+    }
+
+    .appointment-details {
+        flex: 1;
+    }
+
+    /* Calendar Panel */
+    .calendar-panel {
+        background-color: var(--card-bg);
+        border-radius: 12px;
+        padding: 1.5rem;
+        position: fixed;
+        right: 2rem;
+        top: 6rem;
+        width: 300px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.5rem;
+        text-align: center;
+    }
+
+    .calendar-day {
+        padding: 0.5rem;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .calendar-day:hover {
+        background-color: var(--main-bg);
+    }
+
+    .calendar-day.active {
+        background-color: var(--primary-blue);
+        color: white;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .calendar-panel {
+            position: static;
+            width: 100%;
+            margin-top: 2rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            width: 60px;
+            padding: 1rem 0.5rem;
+        }
+
+        .sidebar-menu-item {
+            padding: 0.5rem 0.5rem;
+        }
+
+        .sidebar-menu-link {
+            padding: 0.5rem 0.5rem;
+        }
+
+        .main-content {
+            margin-left: 60px;
+        }
+
+        .search-bar {
+            margin: 0 1rem;
+        }
+
+        .dashboard-header {
+            flex-wrap: wrap;
+        }
+
+        .search-bar {
+            order: 2;
+            max-width: 100%;
+            margin: 1rem 0 0;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .main-content {
+            padding: 1rem;
+        }
+
+        .appointment-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .dog-image {
+            margin-right: 0;
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-content">
+    <!-- Empty content area - will be filled by specific views -->
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleUserMenu() {
+    const menu = document.getElementById('userMenu');
+    menu.classList.toggle('show');
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function closeMenu(e) {
+        if (!e.target.closest('.user-account')) {
+            menu.classList.remove('show');
+            document.removeEventListener('click', closeMenu);
+        }
+    });
+}
+</script>
+{% endblock %} 

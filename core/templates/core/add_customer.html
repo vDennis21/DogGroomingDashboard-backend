@@ -1,0 +1,417 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Add New Customer - Bergen Bark & Baths{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-customer-section {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        padding: 2rem;
+        margin: 2rem auto;
+        max-width: 1000px;
+        width: 95%;
+    }
+    .edit-customer-header {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1.5rem;
+    }
+    
+    .edit-customer-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    .edit-customer-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+    .form-row {
+        display: flex;
+        flex-wrap: wrap;
+        margin-right: -15px;
+        margin-left: -15px;
+    }
+    .form-column {
+        flex: 0 0 50%;
+        max-width: 50%;
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #495057;
+    }
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        font-size: 1rem;
+        box-sizing: border-box;
+    }
+    
+    /* Prevent textareas from causing their own scrollbars unless needed */
+    textarea.form-control {
+        resize: vertical;
+        max-height: 150px;
+    }
+    .form-section {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .form-section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 1rem;
+    }
+    
+    .profile-picture-container {
+        width: 200px;
+        height: 200px;
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 0 auto 1rem auto;
+        position: relative;
+        border: 1px solid #ced4da;
+        background-color: #f8f9fa;
+    }
+    
+    .profile-picture {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .profile-picture-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        color: #adb5bd;
+    }
+    
+    .upload-picture-btn {
+        background-color: #00A3FF;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        margin: 0.5rem auto 1.5rem auto;
+        width: 200px;
+        text-align: center;
+        display: block;
+    }
+    
+    .upload-picture-btn:hover {
+        background-color: #0084d1;
+    }
+    
+    .checkbox-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .custom-checkbox {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+    }
+    
+    .custom-checkbox input {
+        margin-right: 0.5rem;
+    }
+    
+    .messages {
+        margin-bottom: 1.5rem;
+    }
+    
+    .alert {
+        padding: 0.75rem 1.25rem;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        border-radius: 0.25rem;
+    }
+    
+    .alert-success {
+        color: #155724;
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+    }
+    
+    .alert-error {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+    }
+    .btn-primary {
+        background: #00A3FF;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-primary:hover {
+        background: #007cbf;
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        margin-right: 0.5rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+    
+    .phone-input {
+        font-family: monospace;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-start" style="min-height: 100%; background: #f8f9fa; width: 100%;">
+    <div class="edit-customer-section">
+        <div class="edit-customer-header">
+            <div class="edit-customer-title">Add New Customer</div>
+            <div class="edit-customer-actions">
+                <a href="{% url 'customers' %}" class="btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Customers
+                </a>
+                <button type="submit" form="customer-form" class="btn-primary">
+                    <i class="bi bi-plus-circle"></i> Add Customer
+                </button>
+            </div>
+        </div>
+        
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <form method="post" action="{% url 'add_customer' %}" enctype="multipart/form-data" id="customer-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h3 class="form-section-title">Personal Information</h3>
+                <div class="form-row">
+                    <div class="form-column" style="flex: 0 0 40%; max-width: 40%;">
+                        <div class="profile-picture-container" id="profilePictureContainer">
+                            <div class="profile-picture-placeholder" id="profilePlaceholder">
+                                <i class="bi bi-person-circle"></i>
+                            </div>
+                        </div>
+                        <label class="upload-picture-btn" for="avatar" id="uploadButtonLabel">
+                            Upload Picture
+                        </label>
+                        <input type="file" id="avatar" name="avatar" style="display: none;" accept="image/*">
+                    </div>
+                    <div class="form-column" style="flex: 0 0 60%; max-width: 60%;">
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" name="name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="receive_promotions" checked>
+                                    Receive promotional emails
+                                </label>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="receive_appointment_reminders" checked>
+                                    Receive appointment reminders
+                                </label>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="receive_appointment_confirmations" checked>
+                                    Receive appointment confirmations
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-column">
+                        <div class="form-group">
+                            <label for="phone">Primary Phone *</label>
+                            <input type="tel" id="phone" name="phone" class="form-control phone-input" placeholder="(555) 555-5555" required pattern="\(\d{3}\)\s\d{3}-\d{4}|\d{10}" title="Please enter a valid 10-digit phone number">
+                        </div>
+                    </div>
+                    <div class="form-column">
+                        <div class="form-group">
+                            <label for="second_phone">Secondary Phone (Optional)</label>
+                            <input type="tel" id="second_phone" name="second_phone" class="form-control phone-input" placeholder="(555) 555-5555">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-column">
+                        <div class="form-group">
+                            <label for="address">Address</label>
+                            <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter customer address"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-column">
+                        <div class="form-group">
+                            <label for="notes">Notes</label>
+                            <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Enter notes about this customer"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Add button moved to the top -->
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle phone input formatting
+        const phoneInputs = document.querySelectorAll('.phone-input');
+        
+        phoneInputs.forEach(input => {
+            // Format on initial load if there's a value
+            if (input.value) {
+                input.value = formatPhoneNumber(input.value);
+            }
+            
+            // Format on input
+            input.addEventListener('input', function(e) {
+                const value = e.target.value.replace(/\D/g, '');
+                if (value.length > 0) {
+                    e.target.value = formatPhoneNumber(value);
+                }
+            });
+            
+            // Clear placeholder on focus
+            input.addEventListener('focus', function(e) {
+                if (e.target.value === '') {
+                    e.target.placeholder = '';
+                }
+            });
+            
+            // Restore placeholder on blur if empty
+            input.addEventListener('blur', function(e) {
+                if (e.target.value === '') {
+                    e.target.placeholder = '(555) 555-5555';
+                }
+            });
+        });
+        
+        // File input handling for profile picture with live preview
+        const fileInput = document.getElementById('avatar');
+        const uploadButton = document.querySelector('.upload-picture-btn');
+        const profilePreview = document.getElementById('profilePreview');
+        const profilePlaceholder = document.getElementById('profilePlaceholder');
+        const profileContainer = document.getElementById('profilePictureContainer');
+        
+        fileInput.addEventListener('change', function() {
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                // Create preview of the image
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // If there's already a preview image, update it
+                    if (profilePreview) {
+                        profilePreview.src = e.target.result;
+                        if (profilePlaceholder) {
+                            profilePlaceholder.style.display = 'none';
+                        }
+                    } else {
+                        // If there's no preview image yet, create one
+                        if (profilePlaceholder) {
+                            profilePlaceholder.style.display = 'none';
+                        }
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.id = 'profilePreview';
+                        img.className = 'profile-picture';
+                        img.alt = 'Customer Profile';
+                        profileContainer.appendChild(img);
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Function to format phone number as (XXX) XXX-XXXX
+        function formatPhoneNumber(value) {
+            if (!value) return value;
+            
+            const phoneNumber = value.replace(/\D/g, '');
+            const phoneNumberLength = phoneNumber.length;
+            
+            if (phoneNumberLength < 4) {
+                return phoneNumber;
+            } else if (phoneNumberLength < 7) {
+                return `(${phoneNumber.slice(0, 3)}) ${phoneNumber.slice(3)}`;
+            }
+            
+            return `(${phoneNumber.slice(0, 3)}) ${phoneNumber.slice(3, 6)}-${phoneNumber.slice(6, 10)}`;
+        }
+        
+        // Add form validation for phone numbers
+        document.getElementById('customer-form').addEventListener('submit', function(e) {
+            const phoneInput = document.getElementById('phone');
+            const phoneValue = phoneInput.value.replace(/\D/g, '');
+            
+            // Check if phone number has 10 digits
+            if (phoneValue.length !== 10) {
+                e.preventDefault();
+                alert('Please enter a valid 10-digit phone number');
+                phoneInput.focus();
+                return false;
+            }
+            
+            // Format the phone number properly before submission
+            phoneInput.value = formatPhoneNumber(phoneValue);
+            return true;
+        });
+    });
+</script>
+{% endblock %}

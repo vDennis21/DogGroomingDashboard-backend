@@ -1,0 +1,49 @@
+/* Search button styling for all pages */
+.search-button {
+    background-color: #00A3FF;
+    color: white;
+    border: none;
+    border-radius: 0 6px 6px 0;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-button:hover {
+    background-color: #0080c7;
+}
+
+/* Make sure the search bar has position: relative for absolute positioning of the button */
+.search-bar-customers {
+    position: relative !important;
+    display: flex;
+    align-items: center;
+    border-radius: 6px !important;
+    padding: 0.5rem 1rem !important;
+    width: 300px;
+}
+
+/* Adjust input padding to prevent text overlap with button */
+.search-bar-customers input {
+    padding-right: 3rem !important;
+    border: none !important;
+    background: transparent !important;
+    outline: none !important;
+    width: 100% !important;
+    font-size: 1rem !important;
+    color: #2C3E50 !important;
+}
+
+/* Search icon styling */
+.search-icon {
+    color: #6c757d;
+    margin-right: 0.5rem;
+    font-size: 1.1rem;
+}

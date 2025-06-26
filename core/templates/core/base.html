@@ -1,0 +1,406 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bergen Bark & Bath{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --header-title-center: 50%;
+        }
+        .dashboard-header {
+            display: flex;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #E9ECEF;
+            z-index: 1030;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-right: 1rem;
+        }
+        .sidebar-toggle-btn {
+            font-size: 1.5rem;
+            color: #2C3E50;
+            background: none;
+            border: none;
+            padding: 0.5rem 0.5rem 0.5rem 0;
+            margin-right: 0.25rem;
+            cursor: pointer;
+        }
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+        .brand-dashboard-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #2C3E50;
+            letter-spacing: 0.2px;
+        }
+        .header-title {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: max-content;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2C3E50;
+            letter-spacing: 0.5px;
+        }
+
+        :root {
+            --primary-blue: #00A3FF;
+            --sidebar-bg: #ffffff;
+            --main-bg: #F8F9FA;
+            --card-bg: #ffffff;
+            --text-primary: #2C3E50;
+            --text-secondary: #6C757D;
+            --border-color: #E9ECEF;
+            --sidebar-width: 220px;
+            --topbar-height: 60px;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            color: #2C3E50;
+            min-height: 100vh;
+            overflow: hidden; /* Prevent body scrollbar */
+        }
+        body.login-page {
+            background-image: url('{% static "images/background.JPG" %}');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* Sidebar */
+        body:not(.login-page) .sidebar {
+            position: fixed;
+            top: var(--topbar-height);
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--topbar-height));
+            background-color: var(--sidebar-bg);
+            box-shadow: 2px 0 4px rgba(0,0,0,0.1);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            z-index: 1020;
+            transition: transform 0.3s ease;
+            overflow-y: auto; /* Allow scrolling if needed */
+            overflow-x: hidden;
+        }
+        body.sidebar-collapsed .sidebar {
+            transform: translateX(-100%);
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 1rem 0;
+            margin: 0;
+        }
+        .sidebar-menu-item {
+            padding: 0.5rem 1rem;
+        }
+        .sidebar-menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #555;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .sidebar-menu-link:hover {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        .sidebar-menu-link.active {
+            background-color: #e3f2fd;
+            color: #0d6efd;
+        }
+        .sidebar-menu-link i {
+            font-size: 1.25rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--topbar-height);
+            padding: 2rem;
+            height: calc(100vh - var(--topbar-height));
+            overflow-y: auto;
+            background: var(--main-bg);
+            transition: all 0.3s ease;
+        }
+        /* Make login page main content transparent */
+        body.login-page .main-content {
+            background: transparent;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+        }
+        .dashboard-main {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--topbar-height);
+            height: calc(100vh - var(--topbar-height));
+            overflow-y: auto;
+            padding: 0;
+        }
+        
+        body.sidebar-collapsed .main-content {
+            margin-left: 0;
+        }
+
+        /* Responsive Sidebar */
+        @media (max-width: 768px) {
+            body:not(.login-page) .sidebar {
+                width: 60px;
+                padding: 1rem 0.5rem;
+            }
+            .sidebar-menu-item {
+                padding: 0.5rem 0.5rem;
+            }
+            .sidebar-menu-link {
+                padding: 0.5rem 0.5rem;
+            }
+            .main-content {
+                margin-left: 60px;
+            }
+            body.sidebar-collapsed .main-content {
+                margin-left: 0;
+            }
+        }
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 1rem;
+            }
+        }
+
+        /* Dashboard-specific styles - only shown on non-login pages */
+        body:not(.login-page) .dashboard-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #E9ECEF;
+            display: flex;
+            align-items: center;
+            padding: 0 1rem;
+            z-index: 1030;
+        }
+
+        body:not(.login-page) .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #2C3E50;
+            cursor: pointer;
+            padding: 0.5rem;
+            margin-right: 1rem;
+        }
+
+        body:not(.login-page) .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-right: auto;
+        }
+
+        body:not(.login-page) .brand-logo {
+            width: 40px;
+            height: 40px;
+        }
+
+        body:not(.login-page) .brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2C3E50;
+            margin: 0;
+        }
+
+        body:not(.login-page) .user-menu {
+            position: relative;
+        }
+
+        body:not(.login-page) .user-button {
+            background: none;
+            border: none;
+            color: #2C3E50;
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if request.resolver_match.url_name == 'login' %}login-page{% endif %}">
+    {% if request.resolver_match.url_name != 'login' %}
+    <header class="dashboard-header">
+        <div class="brand">
+            <button id="sidebarToggle" class="btn btn-link sidebar-toggle-btn" type="button" aria-label="Toggle sidebar">
+                <i class="bi bi-list"></i>
+            </button>
+            <img src="{% static 'images/logo.PNG' %}" alt="Logo" class="brand-logo">
+            <span class="brand-dashboard-title">Dashboard</span>
+        </div>
+        <div class="header-title">
+            Bergen Bark & Bath
+        </div>
+        
+        <style>
+.user-menu {
+    position: relative;
+}
+.user-menu-dropdown {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    min-width: 140px;
+    background: #fff;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border-radius: 6px;
+    margin-top: 4px;
+    z-index: 1050;
+    display: none;
+    padding: 0.5rem 0;
+}
+.user-menu-dropdown.show {
+    display: block;
+}
+.user-menu .user-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #fff;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    padding: 6px 18px 6px 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    position: relative;
+    z-index: 1060;
+}
+</style>
+<div class="user-menu">
+    <button class="user-button" id="userMenuButton" type="button">
+        <i class="bi bi-person-circle"></i>
+        <span>User</span>
+        <i class="bi bi-chevron-down"></i>
+    </button>
+    <div class="user-menu-dropdown" id="userMenuDropdown">
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="theme-option" style="width: 100%; text-align: left; background: none; border: none; padding: 8px 16px; font-size: 1rem;">
+                <i class="bi bi-box-arrow-right"></i>
+                Logout
+            </button>
+        </form>
+    </div>
+</div>
+
+    </header>
+    <nav class="sidebar">
+        <ul class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="{% url 'dashboard' %}" class="sidebar-menu-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-house-door"></i>
+                    <span class="sidebar-label">Home</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="#" class="sidebar-menu-link">
+                    <i class="bi bi-calendar-check"></i>
+                    <span class="sidebar-label">Appointments</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="{% url 'customers' %}" class="sidebar-menu-link {% if request.resolver_match.url_name == 'customers' %}active{% endif %}">
+                    <i class="bi bi-people"></i>
+                    <span class="sidebar-label">Customers</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="{% url 'grooming_prices' %}" class="sidebar-menu-link {% if request.resolver_match.url_name == 'grooming_prices' %}active{% endif %}">
+                    <i class="bi bi-tag"></i>
+                    <span class="sidebar-label">Grooming Prices</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="#" class="sidebar-menu-link">
+                    <i class="bi bi-person-badge"></i>
+                    <span class="sidebar-label">Employees</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="#" class="sidebar-menu-link">
+                    <i class="bi bi-graph-up"></i>
+                    <span class="sidebar-label">Reporting</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="#" class="sidebar-menu-link">
+                    <i class="bi bi-gear"></i>
+                    <span class="sidebar-label">Settings</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+
+    <main class="main-content {% if request.resolver_match.url_name != 'login' %}dashboard-main{% endif %}">
+        {% block content %}{% endblock %}
+    </main>
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Hamburger sidebar toggle
+    var sidebarToggle = document.getElementById('sidebarToggle');
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+            document.body.classList.toggle('sidebar-collapsed');
+        });
+    }
+    // User menu dropdown
+    var userMenuButton = document.getElementById('userMenuButton');
+    var userMenuDropdown = document.getElementById('userMenuDropdown');
+    if (userMenuButton && userMenuDropdown) {
+        userMenuButton.addEventListener('click', function(e) {
+            e.stopPropagation();
+            userMenuDropdown.classList.toggle('show');
+        });
+        document.addEventListener('click', function(e) {
+            if (!userMenuDropdown.contains(e.target) && !userMenuButton.contains(e.target)) {
+                userMenuDropdown.classList.remove('show');
+            }
+        });
+    }
+});
+</script>
+</body>
+</html> 

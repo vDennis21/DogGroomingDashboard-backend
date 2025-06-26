@@ -1,0 +1,237 @@
+/* Breed Form Redesign CSS */
+
+/* Main container styling */
+#addBreedDropdown {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    padding: 0;
+    width: 100%;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Form header styling */
+.dropdown-menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.dropdown-menu-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #333;
+}
+
+/* Form content container */
+.dropdown-menu-content {
+    padding: 0;
+    background-color: #fff;
+    border-radius: 8px;
+}
+
+/* Form section tabs */
+.breed-form-tabs {
+    display: flex;
+    border-bottom: 1px solid #e9ecef;
+    background-color: #f8f9fa;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+.breed-form-tab {
+    padding: 0.75rem 1.5rem;
+    cursor: pointer;
+    font-weight: 500;
+    color: #6c757d;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.breed-form-tab.active {
+    color: #007bff;
+    border-bottom-color: #007bff;
+    background-color: #fff;
+}
+
+/* Form sections container */
+.breed-form-sections {
+    padding: 1.5rem;
+}
+
+.breed-form-section {
+    display: none;
+}
+
+.breed-form-section.active {
+    display: block;
+}
+
+/* Form row styling */
+.breed-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: -0.75rem;
+}
+
+/* Form columns */
+.breed-form-column {
+    flex: 1;
+    min-width: 250px;
+    padding: 0.75rem;
+}
+
+/* Section titles */
+.form-section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #495057;
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 0.5rem;
+}
+
+/* Breed image section */
+.breed-image-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.breed-image-preview {
+    width: 150px;
+    height: 150px;
+    border: 1px dashed #ced4da;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+    background-color: #f8f9fa;
+    overflow: hidden;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.breed-image-preview i {
+    font-size: 2rem;
+    color: #adb5bd;
+}
+
+.breed-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.upload-image-btn {
+    background-color: #007bff;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background-color 0.2s;
+}
+
+.upload-image-btn:hover {
+    background-color: #0069d9;
+}
+
+/* Form fields styling */
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    display: block;
+    color: #495057;
+}
+
+.form-control {
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 0.375rem 0.75rem;
+    width: 100%;
+}
+
+/* Price fields styling */
+.price-fields-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.price-field {
+    margin-bottom: 0.5rem;
+}
+
+.price-field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.price-label {
+    font-weight: normal;
+    margin-bottom: 0;
+}
+
+.price-input-container {
+    width: 120px;
+}
+
+/* Size range grid */
+.size-range-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+/* Fur type grid */
+.fur-type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+/* Form actions */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e9ecef;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .breed-form-row {
+        flex-direction: column;
+    }
+    
+    .breed-form-column {
+        width: 100%;
+    }
+    
+    .size-range-grid,
+    .fur-type-grid {
+        grid-template-columns: 1fr;
+    }
+}

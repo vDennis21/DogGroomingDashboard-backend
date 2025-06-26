@@ -1,0 +1,977 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Edit Pet - Bergen Bark & Baths{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pet-form-section {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        padding: 2rem;
+        margin: 2rem auto;
+        max-width: 1000px;
+        width: 95%;
+    }
+    .pet-form-header {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1.5rem;
+    }
+    
+    .pet-form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    .pet-form-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+    .form-row {
+        display: flex;
+        flex-wrap: wrap;
+        margin-right: -15px;
+        margin-left: -15px;
+    }
+    .form-column {
+        flex: 0 0 50%;
+        max-width: 50%;
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #2C3E50;
+    }
+    .form-control {
+        display: block;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #495057;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+    .form-control:focus {
+        border-color: #80bdff;
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .profile-picture-container {
+        width: 200px;
+        height: 200px;
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 0 auto 1rem auto;
+        position: relative;
+        border: 1px solid #e3e3e3;
+    }
+    
+    .profile-picture {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .profile-picture-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        color: #adb5bd;
+    }
+    
+    .upload-picture-btn {
+        background-color: #00A3FF;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        margin: 0.5rem auto 1.5rem auto;
+        width: 200px;
+        text-align: center;
+        display: block;
+    }
+    
+    .upload-picture-btn:hover {
+        background-color: #0084d1;
+    }
+    
+    .checkbox-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .custom-checkbox {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+    }
+    
+    .custom-checkbox input {
+        margin-right: 0.5rem;
+    }
+    
+    .messages {
+        margin-bottom: 1.5rem;
+    }
+    
+    .alert {
+        padding: 0.75rem 1.25rem;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        border-radius: 0.25rem;
+    }
+    
+    .alert-success {
+        color: #155724;
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+    }
+    
+    .alert-error {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+    }
+    .btn-primary {
+        background: #00A3FF;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-primary:hover {
+        background: #007cbf;
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+    
+    .btn-danger {
+        background: #dc3545;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-danger:hover {
+        background: #c82333;
+    }
+    
+    .radio-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+    
+    .radio-option {
+        display: flex;
+        align-items: center;
+        margin-right: 1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .radio-option input[type="radio"] {
+        margin-right: 0.5rem;
+    }
+    
+    .breed-input-container {
+        position: relative;
+    }
+    
+    .breed-suggestions {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        max-height: 200px;
+        overflow-y: auto;
+        background: white;
+        border: 1px solid #ced4da;
+        border-radius: 0 0 6px 6px;
+        z-index: 10;
+        display: none;
+    }
+    
+    .breed-suggestions.show {
+        display: block;
+    }
+    
+    .breed-suggestion-item {
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+    }
+    
+    .breed-suggestion-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .uncertain-breed-checkbox {
+        display: flex;
+        align-items: center;
+        margin-top: 0.5rem;
+    }
+    
+    .uncertain-breed-checkbox input {
+        margin-right: 0.5rem;
+    }
+    
+    .size-range-section {
+        margin-top: 1rem;
+    }
+    
+    .size-range-section.required {
+        border-left: 3px solid #dc3545;
+        padding-left: 1rem;
+    }
+    
+    .required-field-label::after {
+        content: " *";
+        color: #dc3545;
+    }
+    
+    .hidden {
+        display: none;
+    }
+    
+    .pet-details-container {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem 2rem;
+        margin: 1.5rem auto;
+        max-width: 900px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .pet-details-container .form-section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e9ecef;
+        text-align: center;
+    }
+    
+    /* Row and column layout for details */
+    .details-row {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 0.5rem;
+        gap: 1.5rem;
+    }
+    
+    .details-column {
+        flex: 1;
+        min-width: 300px;
+        padding: 0.75rem;
+        background-color: #fff;
+        border-radius: 6px;
+        border: 1px solid #e9ecef;
+    }
+    
+    /* Size Range Grid Layout */
+    .size-range-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+        margin: 0.5rem 0 0;
+    }
+    
+    /* Fur Type Grid Layout */
+    .fur-type-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+        margin: 0.5rem 0 0;
+    }
+    
+    .radio-option,
+    .checkbox-option {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.25rem;
+        font-size: 0.85rem;
+    }
+    
+    .radio-option input[type="radio"],
+    .checkbox-option input[type="checkbox"] {
+        margin-right: 0.5rem;
+    }
+    
+    /* Form group spacing in pet details */
+    .pet-details-container .form-group {
+        margin-bottom: 0.75rem;
+    }
+    
+    .pet-details-container .form-group label {
+        font-weight: 500;
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #2C3E50;
+        font-size: 0.9rem;
+    }
+    
+    /* Textarea styling */
+    .pet-details-container textarea.form-control {
+        resize: vertical;
+        min-height: 60px;
+    }
+    
+    /* Section title styling */
+    .details-column-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 0.5rem;
+        padding-bottom: 0.25rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+        .pet-form-section {
+            max-width: 95%;
+            padding: 1.5rem;
+        }
+        
+        .pet-details-container {
+            padding: 1.25rem;
+        }
+    }
+    
+    @media (max-width: 992px) {
+        .fur-type-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .details-row {
+            gap: 1rem;
+        }
+        
+        .details-column {
+            padding: 0.5rem;
+        }
+    }
+    
+    @media (max-width: 850px) {
+        .form-row {
+            flex-direction: column;
+        }
+        
+        .form-column {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+        
+        .profile-picture-container {
+            margin-bottom: 1rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .size-range-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .fur-type-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .details-row {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .details-column {
+            min-width: 100%;
+            margin-bottom: 0.5rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .pet-form-section {
+            padding: 1rem;
+            margin: 1rem auto;
+        }
+        
+        .pet-details-container {
+            padding: 1rem;
+            margin: 1rem auto;
+        }
+        
+        .form-section-title,
+        .pet-details-container .form-section-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .size-range-grid,
+        .fur-type-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .btn-primary, .btn-secondary {
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+    }
+    
+    /* Modal styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+    
+    .modal-container {
+        background-color: white;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 500px;
+        padding: 0;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    .modal-header {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .modal-icon {
+        color: #dc3545;
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+    }
+    
+    .modal-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2C3E50;
+    }
+    
+    .modal-body {
+        padding: 1.5rem;
+        color: #495057;
+    }
+    
+    .modal-footer {
+        padding: 1rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .modal-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        cursor: pointer;
+        border: none;
+    }
+    
+    .modal-btn-cancel {
+        background-color: #f8f9fa;
+        color: #495057;
+    }
+    
+    .modal-btn-confirm {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    /* Grooming History Section */
+    .grooming-history-section {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem 2rem;
+        margin: 1.5rem auto;
+        max-width: 900px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .grooming-history-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .no-history-message {
+        text-align: center;
+        padding: 2rem;
+        color: #6c757d;
+        font-style: italic;
+    }
+    
+    .grooming-history-button {
+        display: block;
+        width: 100%;
+        max-width: 300px;
+        margin: 1rem auto;
+        padding: 0.75rem 1.5rem;
+        background-color: #00A3FF;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 500;
+        text-align: center;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        text-decoration: none;
+    }
+    
+    .grooming-history-button:hover {
+        background-color: #0084d1;
+    }
+    
+    .grooming-photos-preview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 1.5rem;
+    }
+    
+    .grooming-photo-card {
+        width: 150px;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        background-color: white;
+    }
+    
+    .grooming-photo-img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+    }
+    
+    .grooming-photo-date {
+        padding: 0.5rem;
+        font-size: 0.8rem;
+        color: #6c757d;
+        text-align: center;
+        background-color: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-start" style="min-height: 100%; background: #f8f9fa; width: 100%;">
+    <div class="pet-form-section">
+        <div class="pet-form-header">
+            <div class="pet-form-title">{% if just_added %}Pet Added{% else %}Edit Pet{% endif %}</div>
+            <div class="pet-form-actions">
+                <a href="{% url 'edit_customer' pet.owner.id %}" class="btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Customer
+                </a>
+                <div>
+                    <button type="submit" form="pet-form" class="btn-primary">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                    <button type="button" class="btn-danger" id="delete-pet-btn">
+                        <i class="bi bi-trash"></i> Delete Pet
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <form method="post" action="{% url 'edit_pet' pet.id %}" enctype="multipart/form-data" id="pet-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h3 class="form-section-title">Pet Information</h3>
+                <div class="form-row">
+                    <div class="form-column" style="flex: 0 0 40%; max-width: 40%;">
+                        <div class="profile-picture-container" id="profilePictureContainer">
+                            {% if pet.avatar %}
+                            <img src="{{ pet.avatar.url }}" alt="{{ pet.name }}" class="profile-picture">
+                            {% else %}
+                            <div class="profile-picture-placeholder" id="profilePlaceholder">
+                                <img src="{% static 'images/logo.png' %}" alt="Pet Avatar" style="width: 100%; height: 100%; object-fit: contain;">
+                            </div>
+                            {% endif %}
+                        </div>
+                        <label for="avatar" id="uploadButtonLabel" class="upload-picture-btn">
+                            Change Picture
+                        </label>
+                        <input type="file" id="avatar" name="avatar" style="display: none;" accept="image/*">
+                    </div>
+                    <div class="form-column" style="flex: 0 0 60%; max-width: 60%;">
+                        <div class="form-group">
+                            <label for="name" class="required-field-label">Name</label>
+                            <input type="text" id="name" name="name" class="form-control" value="{{ pet.name }}" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="species">Species</label>
+                            <select id="species" name="species" class="form-control">
+                                <option value="dog" {% if pet.species == 'dog' %}selected{% endif %}>Dog</option>
+                                <option value="cat" {% if pet.species == 'cat' %}selected{% endif %}>Cat</option>
+                                <option value="other" {% if pet.species == 'other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="breed">Breed</label>
+                            <input type="text" id="breed" name="breed" class="form-control" value="{{ pet.breed }}" placeholder="Enter breed" {% if pet.breed_uncertain %}disabled{% endif %}>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="breed_uncertain" name="breed_uncertain" {% if pet.breed_uncertain %}checked{% endif %} onchange="toggleBreedField()">
+                                <label class="form-check-label" for="breed_uncertain">
+                                    Customer is not sure about the breed
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                
+            <div class="form-section pet-details-container">
+                <h3 class="form-section-title">Pet Details</h3>
+                
+                <div class="details-row">
+                    <!-- Size Range Section -->
+                    <div class="details-column">
+                        <h4 class="details-column-title">Size Range</h4>
+                        <div class="form-group size-range-section {% if pet.breed_uncertain %}required{% endif %}" id="sizeRangeSection">
+                            <div class="size-range-grid">
+                                <div class="radio-option">
+                                    <input type="radio" id="size_5_10" name="size_range" value="5-10" {% if pet.size_range == '5-10' %}checked{% endif %} {% if pet.breed_uncertain %}required{% endif %}>
+                                    <label for="size_5_10">5-10 pounds</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="size_10_20" name="size_range" value="10-20" {% if pet.size_range == '10-20' %}checked{% endif %} {% if pet.breed_uncertain %}required{% endif %}>
+                                    <label for="size_10_20">10-20 pounds</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="size_20_30" name="size_range" value="20-30" {% if pet.size_range == '20-30' %}checked{% endif %} {% if pet.breed_uncertain %}required{% endif %}>
+                                    <label for="size_20_30">20-30 pounds</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="size_30_40" name="size_range" value="30-40" {% if pet.size_range == '30-40' %}checked{% endif %} {% if pet.breed_uncertain %}required{% endif %}>
+                                    <label for="size_30_40">30-40 pounds</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="size_40_50" name="size_range" value="40-50" {% if pet.size_range == '40-50' %}checked{% endif %} {% if pet.breed_uncertain %}required{% endif %}>
+                                    <label for="size_40_50">40-50 pounds</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="size_50_plus" name="size_range" value="50+" {% if pet.size_range == '50+' %}checked{% endif %} {% if pet.breed_uncertain %}required{% endif %}>
+                                    <label for="size_50_plus">Over 50 pounds</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fur Type Section -->
+                    <div class="details-column">
+                        <h4 class="details-column-title">Fur Type</h4>
+                        <div class="form-group">
+                            <div class="fur-type-grid">
+                                {% for fur_type_value, fur_type_label in pet.FUR_TYPES %}
+                                <div class="checkbox-option">
+                                    <input type="checkbox" id="fur_type_{{ fur_type_value }}" name="fur_types" value="{{ fur_type_value }}" {% if fur_type_value in pet.fur_types|default:'' %}checked{% endif %}>
+                                    <label for="fur_type_{{ fur_type_value }}">{{ fur_type_label }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="details-row">
+                    <!-- Hair Color Section -->
+                    <div class="details-column">
+                        <div class="form-group">
+                            <label for="hair_color">Hair Color</label>
+                            <input type="text" id="hair_color" name="hair_color" class="form-control" value="{{ pet.hair_color|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="details-column">
+                        <div class="form-group">
+                            <label for="extra_notes">Extra Notes</label>
+                            <textarea id="extra_notes" name="extra_notes" class="form-control" rows="3" placeholder="Any additional grooming notes">{{ pet.extra_notes|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Grooming History Section -->
+            <div class="grooming-history-section">
+                <div class="grooming-history-title">Grooming History</div>
+                
+                {% if has_grooming_history %}
+                    <a href="#" class="grooming-history-button">Go to Grooming History</a>
+                    
+                    {% if preview_photos %}
+                        <div class="grooming-photos-preview">
+                            {% for item in preview_photos %}
+                                <div class="grooming-photo-card">
+                                    <img src="{{ item.photo.photo.url }}" alt="Grooming photo" class="grooming-photo-img">
+                                    <div class="grooming-photo-date">{{ item.record.visit.date|date:"M d, Y" }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="no-history-message">
+                        <p>No grooming history yet</p>
+                        <p>Grooming history will be available after the first appointment</p>
+                    </div>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Pet Confirmation Modal -->
+<div id="delete-modal" class="modal-overlay">
+    <div class="modal-container">
+        <div class="modal-header">
+            <div class="modal-icon">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div class="modal-title">Confirm Deletion</div>
+        </div>
+        <div class="modal-body">
+            Are you sure you want to delete the pet "<span id="pet-name-placeholder"></span>"? This action cannot be undone.
+        </div>
+        <div class="modal-footer">
+            <button id="modal-cancel" class="modal-btn modal-btn-cancel">Cancel</button>
+            <form method="post" action="{% url 'delete_pet' pet.id %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" id="modal-confirm" class="modal-btn modal-btn-confirm">Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Profile picture preview
+        const avatarInput = document.getElementById('avatar');
+        const profilePicture = document.getElementById('profilePictureContainer');
+        const profilePlaceholder = document.getElementById('profilePlaceholder');
+        
+        avatarInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // Remove placeholder if it exists
+                    if (profilePlaceholder) {
+                        profilePlaceholder.remove();
+                    }
+                    
+                    // Check if image already exists
+                    let img = profilePicture.querySelector('img');
+                    if (!img) {
+                        img = document.createElement('img');
+                        img.classList.add('profile-picture');
+                        profilePicture.appendChild(img);
+                    }
+                    
+                    img.src = e.target.result;
+                }
+                
+                reader.readAsDataURL(this.files[0]);
+                document.getElementById('uploadButtonLabel').textContent = 'Change Picture';
+            }
+        });
+        
+        // Breed uncertainty checkbox logic
+        const breedUncertainCheckbox = document.getElementById('breed_uncertain');
+        const breedField = document.getElementById('breed');
+        const sizeRangeSection = document.getElementById('sizeRangeSection');
+        
+        breedUncertainCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                // Make size range required
+                sizeRangeSection.classList.add('required');
+                document.querySelector('#sizeRangeSection label').classList.add('required-field-label');
+                document.querySelectorAll('#sizeRangeSection input[type="radio"]').forEach(radio => {
+                    radio.required = true;
+                });
+                
+                // Disable breed field and set to "Unknown"
+                breedField.disabled = true;
+                breedField.value = "Unknown";
+                breedField.required = false;
+            } else {
+                // Enable breed field
+                breedField.disabled = false;
+                breedField.value = "";
+                breedField.required = true;
+                
+                // Make size range optional
+                sizeRangeSection.classList.remove('required');
+                document.querySelector('#sizeRangeSection label').classList.remove('required-field-label');
+                document.querySelectorAll('#sizeRangeSection input[type="radio"]').forEach(radio => {
+                    radio.required = false;
+                });
+            }
+        });
+        
+        // Initialize the breed uncertain checkbox state on page load
+        if (breedUncertainCheckbox.checked) {
+            breedField.disabled = true;
+            breedField.value = "Unknown";
+            breedField.required = false;
+            
+            sizeRangeSection.classList.add('required');
+            document.querySelector('#sizeRangeSection label').classList.add('required-field-label');
+            document.querySelectorAll('#sizeRangeSection input[type="radio"]').forEach(radio => {
+                radio.required = true;
+            });
+        }
+        
+        // Dog breed suggestions
+        const dogBreeds = [
+            'Labrador Retriever', 'German Shepherd', 'Golden Retriever', 'Bulldog', 'Beagle',
+            'Poodle', 'Rottweiler', 'Yorkshire Terrier', 'Boxer', 'Dachshund',
+            'Shih Tzu', 'Siberian Husky', 'Doberman Pinscher', 'Great Dane', 'Chihuahua',
+            'Pomeranian', 'Border Collie', 'Bichon Frise', 'Maltese', 'Cocker Spaniel',
+            'Pug', 'Australian Shepherd', 'Cavalier King Charles Spaniel', 'Pembroke Welsh Corgi', 'Boston Terrier',
+            'Mastiff', 'Shetland Sheepdog', 'Havanese', 'Bernese Mountain Dog', 'Cane Corso'
+        ];
+        
+        const breedSuggestions = document.getElementById('breedSuggestions');
+        
+        breedInput.addEventListener('input', function() {
+            const inputValue = this.value.toLowerCase();
+            
+            if (inputValue.length < 2) {
+                breedSuggestions.classList.remove('show');
+                return;
+            }
+            
+            // Filter breeds that match the input
+            const matchingBreeds = dogBreeds.filter(breed => 
+                breed.toLowerCase().includes(inputValue)
+            );
+            
+            // Display suggestions
+            if (matchingBreeds.length > 0) {
+                breedSuggestions.innerHTML = '';
+                matchingBreeds.forEach(breed => {
+                    const div = document.createElement('div');
+                    div.classList.add('breed-suggestion-item');
+                    div.textContent = breed;
+                    div.addEventListener('click', function() {
+                        breedInput.value = breed;
+                        breedSuggestions.classList.remove('show');
+                    });
+                    breedSuggestions.appendChild(div);
+                });
+                breedSuggestions.classList.add('show');
+            } else {
+                breedSuggestions.classList.remove('show');
+            }
+        });
+        
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!breedInput.contains(e.target) && !breedSuggestions.contains(e.target)) {
+                breedSuggestions.classList.remove('show');
+            }
+        });
+        
+        // Delete pet modal
+        const deleteButton = document.getElementById('delete-pet-btn');
+        const modal = document.getElementById('delete-modal');
+        const cancelButton = document.getElementById('modal-cancel');
+        const petNamePlaceholder = document.getElementById('pet-name-placeholder');
+        
+        deleteButton.addEventListener('click', function() {
+            petNamePlaceholder.textContent = document.getElementById('name').value;
+            modal.style.display = 'flex';
+        });
+        
+        cancelButton.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

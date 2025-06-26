@@ -1,0 +1,176 @@
+<!-- Add New Breed Dropdown Menu -->
+<div id="addBreedDropdown" class="dropdown-menu-container">
+    <div class="dropdown-menu-content">
+        <div class="dropdown-menu-header">
+            <div class="dropdown-menu-title">Add New Breed</div>
+            <button type="button" class="dropdown-menu-close" id="closeAddBreedBtn">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+        <div id="message-container"></div>
+        <form id="addBreedForm" method="post" action="{% url 'grooming_prices' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="add-breed-content">
+                <div class="breed-form-header">
+                    <div class="breed-image-section">
+                        <div class="form-group">
+                            <label for="breed_image" class="form-label">Breed Image</label>
+                            <div class="breed-image-container">
+                                <div class="breed-image-preview" id="breedImagePreview">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                                <label for="breed_image" class="upload-image-btn">
+                                    <i class="bi bi-upload"></i> Upload Image
+                                </label>
+                                <input type="file" id="breed_image" name="breed_image" accept="image/*" style="display: none;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="breed-info-section">
+                        <div class="form-group">
+                            <label for="breed" class="form-label">Breed Name *</label>
+                            <input type="text" id="breed" name="breed" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="species" class="form-label">Species *</label>
+                            <select id="species" name="species" class="form-control" required>
+                                <option value="dog">Dog</option>
+                                <option value="cat">Cat</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="breed-prices-section">
+                        <div class="prices-header">Prices</div>
+                        <div class="price-fields-container">
+                            <div class="price-field">
+                                <div class="price-field-row">
+                                    <label for="bath_price" class="price-label">Bath</label>
+                                    <input type="number" id="bath_price" name="bath_price" class="form-control price-input" step="0.01" min="0" placeholder="-">
+                                </div>
+                            </div>
+                            <div class="price-field">
+                                <div class="price-field-row">
+                                    <label for="bath_trim_price" class="price-label">Bath & Trim</label>
+                                    <input type="number" id="bath_trim_price" name="bath_trim_price" class="form-control price-input" step="0.01" min="0" placeholder="-">
+                                </div>
+                            </div>
+                            <div class="price-field">
+                                <div class="price-field-row">
+                                    <label for="furminator_price" class="price-label">Furminator</label>
+                                    <input type="number" id="furminator_price" name="furminator_price" class="form-control price-input" step="0.01" min="0" placeholder="-">
+                                </div>
+                            </div>
+                            <div class="price-field">
+                                <div class="price-field-row">
+                                    <label for="full_grooming_price" class="price-label">Full Grooming</label>
+                                    <input type="number" id="full_grooming_price" name="full_grooming_price" class="form-control price-input" step="0.01" min="0" placeholder="-">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="pet-details-section">
+                    <div class="pet-details-row">
+                        <div class="pet-details-column">
+                            <div class="card detail-card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Average Size Range *</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="size-range-grid">
+                                        <div class="radio-option">
+                                            <input type="radio" id="size-5-10" name="size_range" value="5-10 pounds" required>
+                                            <label for="size-5-10">5-10 pounds</label>
+                                        </div>
+                                        <div class="radio-option">
+                                            <input type="radio" id="size-10-20" name="size_range" value="10-20 pounds">
+                                            <label for="size-10-20">10-20 pounds</label>
+                                        </div>
+                                        <div class="radio-option">
+                                            <input type="radio" id="size-20-30" name="size_range" value="20-30 pounds">
+                                            <label for="size-20-30">20-30 pounds</label>
+                                        </div>
+                                        <div class="radio-option">
+                                            <input type="radio" id="size-30-40" name="size_range" value="30-40 pounds">
+                                            <label for="size-30-40">30-40 pounds</label>
+                                        </div>
+                                        <div class="radio-option">
+                                            <input type="radio" id="size-40-50" name="size_range" value="40-50 pounds">
+                                            <label for="size-40-50">40-50 pounds</label>
+                                        </div>
+                                        <div class="radio-option">
+                                            <input type="radio" id="size-over-50" name="size_range" value="Over 50 pounds">
+                                            <label for="size-over-50">Over 50 pounds</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pet-details-column">
+                            <div class="card detail-card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Fur Type *</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="fur-type-grid">
+                                    <div class="checkbox-option">
+                                        <input type="checkbox" id="fur-short" name="fur_types" value="short" class="fur-type-checkbox">
+                                        <label for="fur-short">Short Hair</label>
+                                    </div>
+                                    <div class="checkbox-option">
+                                        <input type="checkbox" id="fur-medium" name="fur_types" value="medium" class="fur-type-checkbox">
+                                        <label for="fur-medium">Medium Hair</label>
+                                    </div>
+                                    <div class="checkbox-option">
+                                    <input type="checkbox" id="fur-long" name="fur_types" value="long" class="fur-type-checkbox">
+                                    <label for="fur-long">Long/Straight Hair</label>
+                                </div>
+                                <div class="checkbox-option">
+                                    <input type="checkbox" id="fur-curly" name="fur_types" value="curly" class="fur-type-checkbox">
+                                    <label for="fur-curly">Curly Hair</label>
+                                </div>
+                                <div class="checkbox-option">
+                                    <input type="checkbox" id="fur-wire" name="fur_types" value="wire" class="fur-type-checkbox">
+                                    <label for="fur-wire">Wire Hair</label>
+                                </div>
+                                <div class="checkbox-option">
+                                    <input type="checkbox" id="fur-silky" name="fur_types" value="silky" class="fur-type-checkbox">
+                                    <label for="fur-silky">Silky Hair</label>
+                                </div>
+                                <div class="checkbox-option">
+                                    <input type="checkbox" id="fur-smooth" name="fur_types" value="smooth" class="fur-type-checkbox">
+                                    <label for="fur-smooth">Smooth Hair</label>
+                                </div>
+                                <div class="checkbox-option">
+                                    <input type="checkbox" id="fur-double" name="fur_types" value="double" class="fur-type-checkbox">
+                                    <label for="fur-double">Double Coat</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-actions" style="margin-top: 15px;">
+                <button type="button" class="btn btn-secondary" id="cancelAddBreedBtn">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Breed</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Price Calculator Dropdown Menu -->
+<div id="priceCalculatorDropdown" class="dropdown-menu-container">
+    <div class="dropdown-menu-content">
+        <div class="dropdown-menu-header">
+            <div class="dropdown-menu-title">Price Calculator</div>
+            <button type="button" class="dropdown-menu-close" id="closePriceCalculatorBtn">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+        <div>
+            <p>Price calculator content will be added here.</p>
+        </div>
+    </div>
+</div>

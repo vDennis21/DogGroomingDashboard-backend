@@ -1,0 +1,159 @@
+<div class="breed-form-tabs">
+    <div class="breed-form-tab active" data-tab="breed-info">Breed Information</div>
+    <div class="breed-form-tab" data-tab="grooming-prices">Grooming Prices</div>
+</div>
+
+<div class="breed-form-sections">
+    <!-- Breed Information Section -->
+    <div class="breed-form-section active" id="breed-info-section">
+        <h5 class="section-title">Breed Details</h5>
+        <div class="breed-form-row">
+            <div class="breed-form-column">
+                <div class="form-group">
+                    <label for="breed_image" class="form-label">Breed Image</label>
+                    <div class="breed-image-container">
+                        <div class="breed-image-preview" id="breedImagePreview">
+                            <i class="bi bi-image"></i>
+                        </div>
+                        <label for="breed_image" class="upload-image-btn">
+                            <i class="bi bi-upload"></i> Upload Image
+                        </label>
+                        <input type="file" id="breed_image" name="breed_image" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </div>
+            <div class="breed-form-column">
+                <div class="form-group">
+                    <label for="breed" class="form-label">Breed Name *</label>
+                    <input type="text" id="breed" name="breed" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="species" class="form-label">Species *</label>
+                    <select id="species" name="species" class="form-control" required>
+                        <option value="dog">Dog</option>
+                        <option value="cat">Cat</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="section-title mt-4">Average Size Range</h5>
+        <div class="validation-message" id="size-range-validation"></div>
+        <div class="size-range-grid">
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="size_range" id="size_range_xs" value="XS" required>
+                <label class="form-check-label" for="size_range_xs">XS (1-10 lbs)</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="size_range" id="size_range_s" value="S">
+                <label class="form-check-label" for="size_range_s">S (11-20 lbs)</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="size_range" id="size_range_m" value="M">
+                <label class="form-check-label" for="size_range_m">M (21-50 lbs)</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="size_range" id="size_range_l" value="L">
+                <label class="form-check-label" for="size_range_l">L (51-90 lbs)</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="size_range" id="size_range_xl" value="XL">
+                <label class="form-check-label" for="size_range_xl">XL (91+ lbs)</label>
+            </div>
+        </div>
+        
+        <h5 class="section-title mt-4">Fur Type</h5>
+        <div class="validation-message" id="fur-type-validation"></div>
+        <div class="fur-type-grid">
+            <div class="form-check">
+                <input class="form-check-input fur-type-checkbox" type="checkbox" id="fur-short" name="fur_types" value="short">
+                <label class="form-check-label" for="fur-short">Short Hair</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input fur-type-checkbox" type="checkbox" id="fur-medium" name="fur_types" value="medium">
+                <label class="form-check-label" for="fur-medium">Medium Hair</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input fur-type-checkbox" type="checkbox" id="fur-long" name="fur_types" value="long">
+                <label class="form-check-label" for="fur-long">Long/Straight Hair</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input fur-type-checkbox" type="checkbox" id="fur-curly" name="fur_types" value="curly">
+                <label class="form-check-label" for="fur-curly">Curly Hair</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input fur-type-checkbox" type="checkbox" id="fur-wire" name="fur_types" value="wire">
+                <label class="form-check-label" for="fur-wire">Wire Hair</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input fur-type-checkbox" type="checkbox" id="fur-silky" name="fur_types" value="silky">
+                <label class="form-check-label" for="fur-silky">Silky Hair</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input fur-type-checkbox" type="checkbox" id="fur-smooth" name="fur_types" value="smooth">
+                <label class="form-check-label" for="fur-smooth">Smooth Hair</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input fur-type-checkbox" type="checkbox" id="fur-double" name="fur_types" value="double">
+                <label class="form-check-label" for="fur-double">Double Coat</label>
+            </div>
+        </div>
+        
+        <div class="form-actions mt-4">
+            <button type="button" class="btn btn-primary" id="nextToGroomingPrices">Next: Grooming Prices</button>
+        </div>
+    </div>
+    
+    <!-- Grooming Prices Section -->
+    <div class="breed-form-section" id="grooming-prices-section">
+        <h5 class="section-title">Grooming Prices</h5>
+        <div class="price-fields-container">
+            <div class="price-field">
+                <div class="price-field-row">
+                    <label for="bath_price" class="price-label">Bath *</label>
+                    <div class="input-group price-input-container">
+                        <span class="input-group-text">$</span>
+                        <input type="number" id="bath_price" name="bath_price" class="form-control price-input" step="any" min="0" placeholder="-" inputmode="decimal" data-step="5" required>
+                    </div>
+                </div>
+            </div>
+            <div class="price-field">
+                <div class="price-field-row">
+                    <label for="bath_trim_price" class="price-label">Bath & Trim</label>
+                    <div class="input-group price-input-container">
+                        <span class="input-group-text">$</span>
+                        <input type="number" id="bath_trim_price" name="bath_trim_price" class="form-control price-input" step="any" min="0" placeholder="-" inputmode="decimal" data-step="5">
+                    </div>
+                </div>
+            </div>
+            <div class="price-field">
+                <div class="price-field-row">
+                    <label for="furminator_price" class="price-label">Furminator</label>
+                    <div class="input-group price-input-container">
+                        <span class="input-group-text">$</span>
+                        <input type="number" id="furminator_price" name="furminator_price" class="form-control price-input" step="any" min="0" placeholder="-" inputmode="decimal" data-step="5">
+                    </div>
+                </div>
+            </div>
+            <div class="price-field">
+                <div class="price-field-row">
+                    <label for="full_grooming_price" class="price-label">Full Grooming</label>
+                    <div class="input-group price-input-container">
+                        <span class="input-group-text">$</span>
+                        <input type="number" id="full_grooming_price" name="full_grooming_price" class="form-control price-input" step="any" min="0" placeholder="-" inputmode="decimal" data-step="5">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Custom Services will be dynamically added here -->
+            <div id="custom-services-container">
+                <!-- Custom services from the Manage Services menu will appear here -->
+            </div>
+        </div>
+        
+        
+    </div>
+    
+</div>
+</div>

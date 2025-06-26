@@ -1,0 +1,50 @@
+/* Fix for outer scrollbar */
+body {
+    overflow: hidden !important;
+}
+
+/* Fix for the main container */
+.container-fluid {
+    overflow: hidden !important;
+}
+
+/* Fix for table container */
+.table-scroll-container {
+    border-top: none !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
+/* Fix for the weird line in rows */
+.prices-table tbody tr {
+    border: none !important;
+}
+
+.prices-table tbody td {
+    border-bottom: 1px solid #dee2e6 !important;
+}
+
+/* Fix for the table header */
+.prices-table thead tr {
+    border-bottom: 2px solid #dee2e6 !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Fix for the table structure */
+.prices-table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+/* Adjust container heights */
+.prices-content-area {
+    height: auto !important;
+    overflow: hidden !important;
+}
+
+/* Ensure table container has proper height */
+.table-scroll-container {
+    height: calc(100vh - 220px) !important;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+}

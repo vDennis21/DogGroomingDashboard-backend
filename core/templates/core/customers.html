@@ -1,0 +1,459 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Customers - Bergen Bark & Baths{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const searchButton = document.getElementById('searchButton');
+        
+        // Function to handle search
+        function performSearch() {
+            const searchQuery = searchInput.value.trim();
+            window.location.href = `?search=${encodeURIComponent(searchQuery)}`;
+        }
+        
+        // Search button click event
+        searchButton.addEventListener('click', function(event) {
+            event.preventDefault();
+            performSearch();
+        });
+        
+        // Enter key press in search input
+        searchInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                performSearch();
+            }
+        });
+    });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/search_button.css' %}">
+<style>
+    /* Using the same sidebar width as defined in base.html */
+    
+    .customers-page-wrapper {
+        display: flex;
+        flex-direction: column;
+        max-width: 900px;
+        margin: 1rem auto;
+        height: auto;
+        min-height: calc(100vh - var(--topbar-height) - 2rem);
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+    .customers-fixed-header {
+        background: #fff;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        padding: 0.75rem 2rem 0;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        margin-bottom: 0;
+    }
+    .alert {
+        margin: 0 1rem 1rem 1rem;
+        padding: 0.75rem 1.25rem;
+        border-radius: 8px;
+    }
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    .alert-error, .alert-danger {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    .customers-section {
+        padding: 0;
+        margin-bottom: 2rem;
+        width: 100%;
+    }
+    .customers-content-area {
+        flex-grow: 1;
+        padding-bottom: 1rem;
+        margin-top: 0;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        width: 100%;
+        padding: 1.5rem 2rem 0;
+    }
+    .customers-section-header {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1.5rem;
+    }
+    .customers-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+    .search-and-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .search-bar-customers {
+        display: flex;
+        align-items: center;
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        border: 1px solid #E9ECEF;
+        width: 70%;
+    }
+    .search-bar-customers input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        font-size: 1rem;
+        color: #2C3E50;
+    }
+    
+    .search-icon {
+        color: #6c757d;
+        margin-right: 0.5rem;
+        font-size: 1.1rem;
+    }
+    
+    .btn-add-customer {
+        background: #00A3FF;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+    }
+    
+    .btn-add-customer:hover {
+        background: #007cbf;
+    }
+    
+    .btn-add-customer i {
+        margin-right: 0.5rem;
+    }
+    .customers-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .customers-list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.25rem 0;
+        border-bottom: 1px solid #e9ecef;
+        margin-bottom: 0.5rem;
+        background: #fff;
+    }
+    .customer-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 0;
+        border-bottom: 1px solid #E9ECEF;
+    }
+    .customer-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex: 1;
+    }
+    .customer-details {
+        display: grid;
+        width: 100%;
+        grid-template-columns: 2fr 1fr 2fr 1fr;
+        gap: 1rem;
+    }
+    
+    .header-section-contact {
+        grid-column: 1 / 3;
+        text-align: center;
+    }
+    
+    .header-section-pet {
+        grid-column: 3 / 5;
+        text-align: center;
+    }
+    
+    .info-section {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .section-header {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.25rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-align: center;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 0.5rem;
+    }
+    
+    .pet-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    .customer-data, .customer-phone, .dog-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .phone-number {
+        color: #6C757D;
+        font-size: 0.95rem;
+    }
+    .dog-name {
+        font-weight: 500;
+        color: #2C3E50;
+    }
+    .dog-breed {
+        color: #6C757D;
+        font-size: 0.95rem;
+    }
+    .last-visit {
+        color: #6C757D;
+        font-size: 0.95rem;
+    }
+    .visit-date {
+        font-weight: 500;
+        color: #2C3E50;
+    }
+    .customer-avatar, .empty-state-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #e3e3e3;
+    }
+    
+    .empty-state-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: #6c757d;
+        background: #f8f9fa;
+    }
+    
+    .pet-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #e3e3e3;
+        flex-shrink: 0;
+    }
+    
+    .pet-info-container {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .pet-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        width: 100%;
+    }
+    
+    .dog-info, .visit-info {
+        min-width: 0;
+    }
+    .customer-name {
+        font-weight: 500;
+        color: #2C3E50;
+    }
+    .customer-email {
+        color: #6C757D;
+        font-size: 0.95rem;
+    }
+    .customer-actions button {
+        background: #00A3FF;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.4rem 1rem;
+        margin-left: 0.5rem;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: background 0.2s;
+    }
+    .customer-actions button:hover, .btn-edit:hover {
+        background: #007cbf;
+    }
+    
+    .btn-edit {
+        background: #00A3FF;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.4rem 1rem;
+        margin-left: 0.5rem;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="customers-page-wrapper">
+    <!-- Fixed header that stays in place -->
+    <div class="customers-fixed-header">
+        {% if page_messages %}
+            {% for message in page_messages %}
+                <div class="alert alert-{{ message.tags }}" role="alert">
+                    {{ message.message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        <div class="customers-section-header">
+            <div class="customers-title">Customers</div>
+            <div class="search-and-actions">
+                <div class="search-bar-customers">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="Search by name, phone, email or pet..." value="{{ search_query }}">
+                    <button id="searchButton" class="search-button">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+                <a href="{% url 'add_customer' %}" class="btn-add-customer">
+                    <i class="bi bi-plus-circle"></i> Add Customer
+                </a>
+            </div>
+        </div>
+        <div class="customers-list-header">
+            <div class="customer-details">
+                <div class="header-section-contact">
+                    <div class="section-header">Contact Information</div>
+                </div>
+                <div class="header-section-pet">
+                    <div class="section-header">Pet Information</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scrollable content area -->
+    <div class="customers-content-area">
+        <div class="customers-section">
+            <ul class="customers-list">
+            {% if customer_data %}
+                {% for data in customer_data %}
+                <li class="customer-item">
+                    <div class="customer-info">
+                        {% if data.customer.avatar %}
+                            <img src="{{ data.customer.avatar.url }}" alt="{{ data.customer.name }}" class="customer-avatar">
+                        {% else %}
+                            <div class="customer-avatar empty-state-avatar">
+                                <i class="bi bi-person-circle"></i>
+                            </div>
+                        {% endif %}
+                        <div class="customer-details">
+                            <div class="info-section">
+                                <div class="customer-data">
+                                    <div class="customer-name">{{ data.customer.name }}</div>
+                                    <div class="customer-email">{{ data.customer.email }}</div>
+                                </div>
+                            </div>
+                            <div class="info-section">
+                                <div class="customer-phone">
+                                    <div class="phone-label">Phone</div>
+                                    <div class="phone-number">{{ data.customer.phone }}</div>
+                                </div>
+                            </div>
+                            <div class="info-section">
+                                {% if data.pets %}
+                                    {% with pet=data.pets.0 %}
+                                    <div class="pet-info-container">
+                                        {% if pet.avatar %}
+                                            <img src="{{ pet.avatar.url }}" alt="{{ pet.name }}" class="pet-avatar">
+                                        {% else %}
+                                            <img src="{% static 'images/logo.png' %}" alt="Pet Avatar" class="pet-avatar">
+                                        {% endif %}
+                                        <div class="pet-info">
+                                            <div class="dog-name">{{ pet.name }}</div>
+                                            <div class="dog-breed">{{ pet.breed }}</div>
+                                        </div>
+                                    </div>
+                                    {% endwith %}
+                                {% else %}
+                                    <div class="pet-info-container">
+                                        <div class="pet-info">
+                                            <div class="dog-name">No pets</div>
+                                            <div class="dog-breed">-</div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="info-section">
+                                <div class="visit-info">
+                                    <div class="last-visit">Last Visit</div>
+                                    {% if data.recent_visit %}
+                                        <div class="visit-date">{{ data.recent_visit.date|date:"M d, Y" }}</div>
+                                    {% else %}
+                                        <div class="visit-date">No visits yet</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="customer-actions">
+                        <a href="{% url 'edit_customer' data.customer.id %}" class="btn-edit">Edit</a>
+                    </div>
+                </li>
+                {% endfor %}
+            {% else %}
+                <li class="customer-item">
+                    <div class="customer-info" style="width: 100%;">
+                        <div class="empty-state-avatar">
+                            <i class="bi bi-person-x"></i>
+                        </div>
+                        <div class="customer-details" style="grid-template-columns: 1fr;">
+                            <div class="info-section" style="text-align: center;">
+                                <div class="customer-data" style="align-items: center; width: 100%;">
+                                    <div class="customer-name">No customers found</div>
+                                    <div class="customer-email">Try a different search term or add a new customer</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            {% endif %}
+            <!-- End dynamic data -->
+                </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
