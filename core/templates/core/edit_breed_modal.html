@@ -10,9 +10,31 @@
         <form id="editBreedForm">
           {% csrf_token %}
           <input type="hidden" id="editBreedIdInput" name="breed_id">
-          <div class="mb-3">
-            <label for="editBreedNameInput" class="form-label">Breed Name</label>
-            <input type="text" class="form-control" id="editBreedNameInput" name="breed_name" required>
+
+          <div class="row g-3 mb-3 align-items-end">
+            <div class="col-auto">
+              <div class="breed-image-container text-center">
+                <div class="breed-image-preview" id="editBreedImagePreview">
+                  <i class="bi bi-image"></i>
+                </div>
+                <label for="editBreedImageInput" class="btn btn-sm btn-outline-primary mt-2">Upload Image</label>
+                <input type="file" id="editBreedImageInput" name="breed_image" accept="image/*" style="display:none;">
+              </div>
+            </div>
+            <div class="col">
+              <div class="mb-3">
+                <label for="editBreedNameInput" class="form-label">Breed Name</label>
+                <input type="text" class="form-control" id="editBreedNameInput" name="breed_name" required>
+              </div>
+              <div class="mb-3">
+                <label for="editSpeciesSelect" class="form-label">Species</label>
+                <select id="editSpeciesSelect" name="species" class="form-select" required>
+                  <option value="dog">Dog</option>
+                  <option value="cat">Cat</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
           </div>
         </form>
       </div>
