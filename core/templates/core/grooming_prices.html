@@ -11,6 +11,7 @@
 <script src="{% static 'js/service_visibility.js' %}"></script>
 <script src="{% static 'js/sync_scrollbars.js' %}"></script>
 <script src="{% static 'js/service_sync.js' %}"></script>
+<script src="{% static 'js/grooming_prices_edit.js' %}"></script>
 {% endblock %}
 
 {% block extra_css %}
@@ -19,6 +20,7 @@
 <link rel="stylesheet" href="{% static 'css/grooming_prices_fixed.css' %}">
 <link rel="stylesheet" href="{% static 'css/breed_form_redesign.css' %}">
 <link rel="stylesheet" href="{% static 'css/responsive_table.css' %}">
+<link rel="stylesheet" href="{% static 'css/edit_breed.css' %}">
 <style>
     /* Override any external CSS that might be causing issues */
     body {
@@ -437,6 +439,14 @@
                                 <td>
                                     <div class="d-flex justify-content-center gap-2">
 
+                                        <button class="btn btn-secondary btn-sm edit-breed-btn"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editBreedModal"
+                                                data-breed-id="{{ price.id }}"
+                                                data-breed-name="{{ price.breed|escapejs }}">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+
                                         <button class="btn btn-danger btn-sm delete-breed-btn"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#confirmationModal"
@@ -531,6 +541,8 @@
         </div>
     </div>
 </div>
+
+{% include 'core/edit_breed_modal.html' %}
 
 <!-- No additional script needed as we've consolidated all functionality in the main script -->
 
