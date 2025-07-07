@@ -8,6 +8,32 @@ document.addEventListener("DOMContentLoaded", () => {
     const breedId = editBtn.getAttribute("data-breed-id");
     const breedName = editBtn.getAttribute("data-breed-name");
     const breedSpecies = editBtn.getAttribute("data-breed-species") || "dog";
+    let breedSize = editBtn.getAttribute("data-breed-size") || "";
+
+    // Fallback: if breedSize is empty, try to parse it from the notes text in the row (e.g., "Size Range: XS (1-10 lbs)")
+    if (!breedSize) {
+      const metadataEl = editBtn.closest("tr")?.querySelector(".breed-metadata");
+      if (metadataEl) {
+        const sizeMatch = metadataEl.textContent.match(/Size\s*Range:\s*(XS|S|M|L|XL)/i);
+        if (sizeMatch) {
+          breedSize = sizeMatch[1].toUpperCase();
+        } else {
+          // Try to match weight range like "1-10 lbs", "11-20 lbs", etc.
+          const weightMatch = metadataEl.textContent.match(/Size\s*Range:\s*(\d+\s*-?\s*\d*\+?)\s*lbs?/i);
+          if (weightMatch) {
+            const weightToken = weightMatch[1].replace(/\s+/g, "");
+            const weightMap = {
+              "1-10": "XS",
+              "11-20": "S",
+              "21-50": "M",
+              "51-90": "L",
+              "91+": "XL",
+            };
+            breedSize = weightMap[weightToken] || "";
+          }
+        }
+      }
+    }
     const breedImageUrl = editBtn.getAttribute("data-breed-image") || "";
 
     // Populate modal inputs
@@ -19,6 +45,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (breedInput) breedInput.value = breedName || "";
     if (idInput) idInput.value = breedId || "";
     if (speciesSelect) speciesSelect.value = breedSpecies;
+
+    // Set size range radio
+    document.querySelectorAll('input[name="edit_size_range"]').forEach(radio => {
+      radio.checked = radio.value === breedSize;
+    });
 
     // Set image preview
     setImagePreview(imagePreviewDiv, breedImageUrl);

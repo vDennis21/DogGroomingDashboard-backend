@@ -443,7 +443,7 @@
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#editBreedModal"
                                                 data-breed-id="{{ price.id }}"
-                                                data-breed-name="{{ price.breed|escapejs }}" data-breed-species="{{ price.species }}" {% if price.breed_image %}data-breed-image="{{ price.breed_image.url }}"{% endif %}>
+                                                data-breed-name="{{ price.breed|escapejs }}" data-breed-species="{{ price.species }}" data-breed-size="{{ price.size_range }}" {% if price.breed_image %}data-breed-image="{{ price.breed_image.url }}"{% endif %}>
                                             <i class="bi bi-pencil"></i> Edit
                                         </button>
 
@@ -451,7 +451,7 @@
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#confirmationModal"
                                                 data-breed-id="{{ price.id }}"
-                                                data-breed-name="{{ price.breed|escapejs }}" data-breed-species="{{ price.species }}" {% if price.breed_image %}data-breed-image="{{ price.breed_image.url }}"{% endif %}>
+                                                data-breed-name="{{ price.breed|escapejs }}" data-breed-species="{{ price.species }}" data-breed-size="{{ price.size_range }}" {% if price.breed_image %}data-breed-image="{{ price.breed_image.url }}"{% endif %}>
                                             <i class="bi bi-trash"></i> Delete
                                         </button>
                                     </div>

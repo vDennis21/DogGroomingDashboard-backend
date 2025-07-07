@@ -1,3 +1,14 @@
 .editing-row {
   background-color: #fff8e1 !important; /* light yellow to highlight */
 }
+
+/* Grid layout for size range radios */
+.size-range-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.size-range-grid .form-check {
+  margin-bottom: 0.25rem;
+}
