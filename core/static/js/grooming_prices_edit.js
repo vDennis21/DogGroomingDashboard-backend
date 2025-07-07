@@ -51,6 +51,57 @@ document.addEventListener("DOMContentLoaded", () => {
       radio.checked = radio.value === breedSize;
     });
 
+    // ------------------
+    // Fur Type Selection
+    // ------------------
+    let furTypes = [];
+    let furAttr = editBtn.getAttribute("data-breed-fur") || "";
+    if (furAttr) {
+      furTypes = furAttr.split(/[,\s]+/).map(t => t.trim().toLowerCase()).filter(Boolean);
+    }
+
+    if (furTypes.length === 0) {
+      // Try to parse from metadata text e.g., "Fur Types: short, wire"
+      const metadataEl = editBtn.closest("tr")?.querySelector(".breed-metadata");
+      if (metadataEl) {
+        const furMatch = metadataEl.textContent.match(/Fur\s*Types?:\s*([A-Za-z0-9\/,\-\s]+)/i);
+        if (furMatch) {
+          furTypes = furMatch[1]
+            .split(/,\s*/)
+            .map(token => token.replace(/hair|coat/ig, "").trim().toLowerCase())
+            .filter(Boolean);
+        }
+      }
+    }
+
+    // Normalise tokens via mapping
+    const furMap = {
+      "short": "short",
+      "short hair": "short",
+      "medium": "medium",
+      "medium hair": "medium",
+      "long": "long",
+      "long/straight": "long",
+      "long/straight hair": "long",
+      "curly": "curly",
+      "curly hair": "curly",
+      "wire": "wire",
+      "wire hair": "wire",
+      "silky": "silky",
+      "silky hair": "silky",
+      "smooth": "smooth",
+      "smooth hair": "smooth",
+      "double": "double",
+      "double coat": "double"
+    };
+
+    const normalisedFur = furTypes.map(t => furMap[t] || t);
+
+    // Set checkboxes
+    document.querySelectorAll('.fur-type-checkbox').forEach(cb => {
+      cb.checked = normalisedFur.includes(cb.value);
+    });
+
     // Set image preview
     setImagePreview(imagePreviewDiv, breedImageUrl);
 

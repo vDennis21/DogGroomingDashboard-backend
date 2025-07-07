@@ -12,3 +12,14 @@
 .size-range-grid .form-check {
   margin-bottom: 0.25rem;
 }
+
+/* Grid layout for fur type checkboxes */
+.fur-type-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.fur-type-grid .form-check {
+  margin-bottom: 0.25rem;
+}
