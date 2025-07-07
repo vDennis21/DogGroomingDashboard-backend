@@ -102,6 +102,21 @@ document.addEventListener("DOMContentLoaded", () => {
       cb.checked = normalisedFur.includes(cb.value);
     });
 
+    // ------------------
+    // Default Service Prices
+    // ------------------
+    const priceInputs = {
+      bath: document.getElementById("edit_bath_price"),
+      bathTrim: document.getElementById("edit_bath_trim_price"),
+      furminator: document.getElementById("edit_furminator_price"),
+      full: document.getElementById("edit_full_grooming_price"),
+    };
+
+    if (priceInputs.bath)   priceInputs.bath.value = editBtn.getAttribute("data-bath-price") || "";
+    if (priceInputs.bathTrim) priceInputs.bathTrim.value = editBtn.getAttribute("data-bath-trim-price") || "";
+    if (priceInputs.furminator) priceInputs.furminator.value = editBtn.getAttribute("data-furminator-price") || "";
+    if (priceInputs.full) priceInputs.full.value = editBtn.getAttribute("data-full-grooming-price") || "";
+
     // Set image preview
     setImagePreview(imagePreviewDiv, breedImageUrl);
 
