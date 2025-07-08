@@ -259,6 +259,255 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // -----------------------------
+  // Save Edited Breed Handler
+  // -----------------------------
+  (function initEditSaveHandler() {
+    const saveBtn = document.getElementById("saveBreedEditBtn");
+    if (!saveBtn) return;
+
+    // Enable button once the user starts editing any field
+    const editForm = document.getElementById("editBreedForm");
+    if (editForm) {
+      editForm.addEventListener("input", () => {
+        saveBtn.disabled = false;
+      });
+    }
+
+    function getCsrfToken() {
+      const tokenInput = document.querySelector("[name=csrfmiddlewaretoken]");
+      if (tokenInput) return tokenInput.value;
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(";");
+        for (let cookie of cookies) {
+          cookie = cookie.trim();
+          if (cookie.substring(0, "csrftoken=".length) === "csrftoken=") {
+            cookieValue = decodeURIComponent(cookie.substring("csrftoken=".length));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    saveBtn.addEventListener("click", async () => {
+      if (saveBtn.disabled) return;
+
+      const originalHtml = saveBtn.innerHTML;
+      saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Saving...';
+      saveBtn.disabled = true;
+
+      const breedId = document.getElementById("editBreedIdInput")?.value;
+      if (!breedId) {
+        alert("Unable to determine breed ID.");
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalHtml;
+        return;
+      }
+
+      const payload = {};
+
+      const breedName = document.getElementById("editBreedNameInput")?.value?.trim();
+      if (breedName) payload.breed_name = breedName;
+
+      const species = document.getElementById("editSpeciesSelect")?.value;
+      if (species) payload.species = species;
+
+      const sizeRange = document.querySelector('input[name="edit_size_range"]:checked')?.value;
+      if (sizeRange) payload.size_range = sizeRange;
+
+      const defaultPriceMap = {
+        bath_price: "edit_bath_price",
+        bath_trim_price: "edit_bath_trim_price",
+        furminator_price: "edit_furminator_price",
+        full_grooming_price: "edit_full_grooming_price",
+      };
+      Object.entries(defaultPriceMap).forEach(([key, inputId]) => {
+        const val = document.getElementById(inputId)?.value;
+        payload[key] = val === "" ? null : val;
+      });
+
+      // Custom service prices
+      const customFields = document.querySelectorAll("#edit-custom-services-container .custom-service-field");
+      if (customFields.length > 0) {
+        payload.custom_prices = [];
+        customFields.forEach((field) => {
+          const sid = field.dataset.serviceId;
+          const priceVal = field.querySelector("input.price-input")?.value;
+          payload.custom_prices.push({ service_id: Number(sid), price: priceVal === "" ? null : priceVal });
+        });
+      }
+
+      // Determine if we need multipart (image present)
+      const fileInput = document.getElementById("editBreedImageInput");
+      const hasImageFile = fileInput && fileInput.files && fileInput.files[0];
+      let response;
+      try {
+        if (hasImageFile) {
+          const formData = new FormData();
+          // append scalar fields
+          Object.entries(payload).forEach(([k, v]) => {
+            if (k === "custom_prices") {
+              formData.append(k, JSON.stringify(v));
+            } else {
+              formData.append(k, v === null ? "" : v);
+            }
+          });
+          formData.append("breed_image", fileInput.files[0]);
+
+          response = await fetch(`/api/breeds/${breedId}/`, {
+            method: "POST", // backend accepts POST for multipart
+            headers: {
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: formData,
+          });
+        } else {
+          response = await fetch(`/api/breeds/${breedId}/`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify(payload),
+          });
+        }
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to update breed.");
+        }
+
+        // ---------------------------
+        // Optimistic table update
+        // ---------------------------
+        const editingRow = document.querySelector("tr.editing-row");
+        if (editingRow) {
+          // Update breed name without destroying inner HTML structure
+          const breedCell = editingRow.querySelector("td:first-child");
+          if (breedCell && breedName) {
+            const nameSpan = breedCell.querySelector(".breed-name span");
+            if (nameSpan) {
+              nameSpan.textContent = breedName;
+            }
+          }
+
+          // Formatter
+          const fmt = (v) => (v ? `$${parseFloat(v).toFixed(2)}` : "-");
+
+          // Helper to update cell content while preserving structure
+          function updatePriceCell(cell, value) {
+            if (!cell) return;
+            // Ensure we have the placeholder and value spans
+            let emptySpan = cell.querySelector(".empty-price");
+            if (!emptySpan) {
+              emptySpan = document.createElement("span");
+              emptySpan.className = "empty-price";
+              emptySpan.textContent = "-";
+              cell.appendChild(emptySpan);
+            }
+            let priceSpan = cell.querySelector(".price-value");
+
+            const hasVal = value !== "" && value !== null && value !== undefined;
+            if (!hasVal) {
+              // Show dash only
+              if (priceSpan) priceSpan.remove();
+              emptySpan.style.display = "";
+            } else {
+              const formatted = fmt(value);
+              if (!priceSpan) {
+                priceSpan = document.createElement("span");
+                priceSpan.className = "price-value";
+                cell.appendChild(priceSpan);
+              }
+              priceSpan.textContent = formatted;
+              emptySpan.style.display = "none";
+            }
+          }
+
+          // Default service cells
+          const defaultServiceIds = {
+            bath_price: "bath",
+            bath_trim_price: "bath_trim",
+            furminator_price: "furminator",
+            full_grooming_price: "full_grooming",
+          };
+          Object.entries(defaultPriceMap).forEach(([key, inputId]) => {
+            const priceVal = document.getElementById(inputId)?.value;
+            const cell = editingRow.querySelector(`td.service-column[data-service-id="${defaultServiceIds[key]}"]`);
+            updatePriceCell(cell, priceVal);
+          });
+
+          // Custom services
+          customFields.forEach((field) => {
+            const sid = field.dataset.serviceId;
+            const priceVal = field.querySelector("input.price-input")?.value;
+            const cell = editingRow.querySelector(`td.service-column[data-service-id="${sid}"]`);
+            updatePriceCell(cell, priceVal);
+          });
+
+          // Update data attributes on the edit button so future opens are correct
+          const editBtn = editingRow.querySelector(".edit-breed-btn");
+          if (editBtn) {
+            if (breedName) editBtn.setAttribute("data-breed-name", breedName);
+            if (sizeRange) editBtn.setAttribute("data-breed-size", sizeRange);
+            if (species) editBtn.setAttribute("data-breed-species", species);
+            // image dataset update
+            if (hasImageFile) {
+              editBtn.setAttribute("data-breed-image", URL.createObjectURL(fileInput.files[0]));
+            }
+            Object.entries(defaultPriceMap).forEach(([key, inputId]) => {
+              const attr = key.replace("_price", "-price"); // e.g. bath_price -> bath-price
+              editBtn.setAttribute(`data-${attr}`, document.getElementById(inputId)?.value || "");
+            });
+          }
+
+          // Update thumbnail if new image selected
+          if (hasImageFile && breedCell) {
+            let imgTag = breedCell.querySelector("img.breed-thumbnail");
+            const blobUrl = URL.createObjectURL(fileInput.files[0]);
+            if (imgTag) {
+              imgTag.src = blobUrl;
+            } else {
+              // create image element to replace placeholder div
+              const thumbDiv = breedCell.querySelector(".breed-thumbnail");
+              if (thumbDiv) {
+                thumbDiv.innerHTML = "";
+                const img = document.createElement("img");
+                img.src = blobUrl;
+                img.alt = breedName || "Breed Image";
+                img.className = "breed-thumbnail";
+                thumbDiv.appendChild(img);
+              }
+            }
+          }
+        }
+
+        // Inform the user
+        const msgContainer = document.getElementById("message-container");
+        if (msgContainer) {
+          msgContainer.innerHTML = '<div class="alert alert-success">Breed updated successfully.</div>';
+        }
+
+        // Close modal
+        const modalInstance = bootstrap.Modal.getInstance(document.getElementById("editBreedModal"));
+        if (modalInstance) {
+          editModalEl.addEventListener("hidden.bs.modal", () => {
+            window.location.reload();
+          }, { once: true });
+          modalInstance.hide();
+        }
+      } catch (err) {
+        console.error(err);
+        alert(err.message || "An error occurred while updating the breed.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalHtml;
+      }
+    });
+  })();
+
   /**
    * Helper to update image preview
    * @param {HTMLElement|null} previewDiv

@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import api_views
 from django.contrib.auth.views import LogoutView
 
 urlpatterns = [
@@ -18,4 +19,5 @@ urlpatterns = [
     path('api/grooming-prices/<int:breed_id>/', views.get_breed_prices, name='get_breed_prices'),
     path('api/grooming-prices/<int:breed_id>/update/', views.update_breed_prices, name='update_breed_prices'),
     path('api/grooming-breed/<int:breed_id>/delete/', views.delete_breed, name='delete_breed'),
+    path('api/breeds/<int:breed_id>/', api_views.breed_detail_api, name='breed_detail_api'),
 ]
