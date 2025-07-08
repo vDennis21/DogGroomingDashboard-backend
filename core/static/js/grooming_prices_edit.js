@@ -117,6 +117,103 @@ document.addEventListener("DOMContentLoaded", () => {
     if (priceInputs.furminator) priceInputs.furminator.value = editBtn.getAttribute("data-furminator-price") || "";
     if (priceInputs.full) priceInputs.full.value = editBtn.getAttribute("data-full-grooming-price") || "";
 
+    // ------------------
+    // Custom Services Dynamic Fields
+    // ------------------
+    (function populateCustomServiceFields() {
+      const container = document.getElementById("edit-custom-services-container");
+      console.log('[EditBreed] populateCustomServiceFields - container', container);
+
+      if (!container) return;
+      // Clear old
+      container.innerHTML = "";
+
+      // Obtain list of custom services from Manage Services modal rows
+      let serviceItems = [];
+      const customRows = document.querySelectorAll('#customServicesSection tr[data-service-id]:not(.deleting)');
+      if (customRows.length > 0) {
+        customRows.forEach(row => {
+          const serviceId = row.dataset.serviceId;
+          if (!serviceId) return;
+          const nameInput = row.querySelector('.service-name');
+          const serviceName = nameInput ? nameInput.value : (row.cells && row.cells[0] ? row.cells[0].textContent.trim() : "Service");
+          serviceItems.push({ id: serviceId, name: serviceName });
+        });
+      }
+
+      // Fallback: derive from table headers if Manage Services list not present (or empty)
+      const defaultServiceIds = ["bath", "bath_trim", "furminator", "full_grooming"];
+
+      if (serviceItems.length === 0) {
+        document.querySelectorAll('th.service-header[data-service-id]')
+          .forEach(th => {
+            const sid = th.dataset.serviceId;
+            // Skip if serviceId belongs to one of the default columns
+            if (sid && !defaultServiceIds.includes(sid)) {
+              serviceItems.push({ id: sid, name: th.textContent.trim() });
+            }
+          });
+      }
+
+      console.log('[EditBreed] Custom services detected:', serviceItems);
+      if (serviceItems.length === 0) {
+        console.warn('[EditBreed] No custom services found to render');
+        return;
+      }
+
+      // For price lookup
+      const tableRow = editBtn.closest("tr");
+
+      serviceItems.forEach(({ id: serviceId, name: serviceName }) => {
+
+        // Create field
+        const priceField = document.createElement('div');
+        priceField.className = 'price-field custom-service-field';
+        priceField.dataset.serviceId = serviceId;
+
+        const priceFieldRow = document.createElement('div');
+        priceFieldRow.className = 'price-field-row';
+
+        const label = document.createElement('label');
+        label.className = 'price-label';
+        label.htmlFor = `edit_custom_price_${serviceId}`;
+        label.textContent = serviceName;
+
+        const inputGroup = document.createElement('div');
+        inputGroup.className = 'input-group price-input-container';
+        const span = document.createElement('span');
+        span.className = 'input-group-text';
+        span.textContent = '$';
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.step = 'any';
+        input.placeholder = '-';
+        input.id = `edit_custom_price_${serviceId}`;
+        input.name = `edit_custom_price_${serviceId}`;
+        input.className = 'form-control price-input';
+        input.inputMode = 'decimal';
+
+        // price lookup from table cell
+        let priceVal = "";
+        if (tableRow) {
+          const priceCell = tableRow.querySelector(`td.service-column[data-service-id="${serviceId}"] .price-value`);
+          if (priceCell) {
+            priceVal = priceCell.textContent.trim().replace(/[^0-9.]/g, "");
+          }
+        }
+        if (priceVal) input.value = priceVal;
+
+        // assemble
+        inputGroup.appendChild(span);
+        inputGroup.appendChild(input);
+        priceFieldRow.appendChild(label);
+        priceFieldRow.appendChild(inputGroup);
+        priceField.appendChild(priceFieldRow);
+        container.appendChild(priceField);
+      });
+    })();
+
     // Set image preview
     setImagePreview(imagePreviewDiv, breedImageUrl);
 
