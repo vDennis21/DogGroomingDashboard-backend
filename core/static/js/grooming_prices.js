@@ -367,6 +367,15 @@ document.addEventListener('DOMContentLoaded', function() {
                         // Close the confirmation modal
                         const confirmationModal = bootstrap.Modal.getInstance(document.getElementById('confirmationModal'));
                         confirmationModal.hide();
+
+                        // Also close the Edit Breed modal if it is currently open
+                        const editModalEl = document.getElementById('editBreedModal');
+                        if (editModalEl) {
+                            const editInstance = bootstrap.Modal.getInstance(editModalEl);
+                            if (editInstance) {
+                                editInstance.hide();
+                            }
+                        }
                         
                         // Show success notification
                         showNotification(data.message, 'success');
@@ -836,6 +845,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!serviceId || serviceId.trim() === '') {
                     showNotification('Error: Service ID is missing', 'danger');
                     confirmationModal.hide();
+
+                        // Also close the Edit Breed modal if it is currently open
+                        const editModalEl = document.getElementById('editBreedModal');
+                        if (editModalEl) {
+                            const editInstance = bootstrap.Modal.getInstance(editModalEl);
+                            if (editInstance) {
+                                editInstance.hide();
+                            }
+                        }
                     return;
                 }
                 
@@ -862,6 +880,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 .then(data => {
                     // Hide the confirmation modal
                     confirmationModal.hide();
+
+                        // Also close the Edit Breed modal if it is currently open
+                        const editModalEl = document.getElementById('editBreedModal');
+                        if (editModalEl) {
+                            const editInstance = bootstrap.Modal.getInstance(editModalEl);
+                            if (editInstance) {
+                                editInstance.hide();
+                            }
+                        }
                     
                     if (data.status === 'success') {
                         showNotification(data.message, 'success');
@@ -874,6 +901,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 .catch(error => {
                     // Hide the confirmation modal
                     confirmationModal.hide();
+
+                        // Also close the Edit Breed modal if it is currently open
+                        const editModalEl = document.getElementById('editBreedModal');
+                        if (editModalEl) {
+                            const editInstance = bootstrap.Modal.getInstance(editModalEl);
+                            if (editInstance) {
+                                editInstance.hide();
+                            }
+                        }
                     
                     console.error('Error deleting service:', error);
                     showNotification('Error deleting service: ' + error.message, 'danger');

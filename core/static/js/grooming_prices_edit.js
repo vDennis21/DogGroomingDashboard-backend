@@ -37,6 +37,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const breedImageUrl = editBtn.getAttribute("data-breed-image") || "";
 
     // Populate modal inputs
+
+    // -----------------------------
+    // Inject data into Delete button inside modal
+    // -----------------------------
+    const deleteInsideBtn = document.getElementById("deleteBreedInsideBtn");
+    if (deleteInsideBtn) {
+      deleteInsideBtn.setAttribute("data-breed-id", breedId || "");
+      deleteInsideBtn.setAttribute("data-breed-name", breedName || "");
+    }
+
+    // Populate modal inputs
     const breedInput = document.getElementById("editBreedNameInput");
     const idInput = document.getElementById("editBreedIdInput");
     const speciesSelect = document.getElementById("editSpeciesSelect");
