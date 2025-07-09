@@ -512,6 +512,9 @@ document.addEventListener("DOMContentLoaded", () => {
             editBtn.setAttribute('data-breed-fur', selectedFurTypes);
           }
 
+          // Re-sort table rows alphabetically by breed name
+          sortBreedTable();
+
           // Update thumbnail if new image selected
           if (hasImageFile && breedCell) {
             let imgTag = breedCell.querySelector("img.breed-thumbnail");
@@ -559,6 +562,21 @@ document.addEventListener("DOMContentLoaded", () => {
    * @param {HTMLElement|null} previewDiv
    * @param {string} url  Empty string to reset to placeholder
    */
+  /**
+   * Sort the pricing table alphabetically by breed name.
+   */
+  function sortBreedTable() {
+    const tbody = document.querySelector('.prices-table tbody');
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    rows.sort((a, b) => {
+      const nameA = a.querySelector('.breed-name span')?.textContent.trim().toLowerCase() || '';
+      const nameB = b.querySelector('.breed-name span')?.textContent.trim().toLowerCase() || '';
+      return nameA.localeCompare(nameB);
+    });
+    rows.forEach((row) => tbody.appendChild(row));
+  }
+
   function setImagePreview(previewDiv, url) {
     if (!previewDiv) return;
     previewDiv.innerHTML = "";
