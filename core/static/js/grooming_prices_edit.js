@@ -328,6 +328,31 @@ document.addEventListener("DOMContentLoaded", () => {
       const sizeRange = document.querySelector('input[name="edit_size_range"]:checked')?.value;
       if (sizeRange) payload.size_range = sizeRange;
 
+      // ------------------
+      // Fur Types Selection
+      // ------------------
+      const selectedFurTypesArr = Array.from(document.querySelectorAll('#editBreedModal .fur-type-checkbox:checked')).map(cb => cb.value);
+      const selectedFurTypes = selectedFurTypesArr.join(',');
+      if (selectedFurTypesArr.length > 0) {
+        payload.fur_type = selectedFurTypes;
+      }
+
+      // ------------------
+      // Notes (Size + Fur Types)
+      // ------------------
+      const sizeLabelMap = {
+        XS: 'XS (1-10 lbs)',
+        S: 'S (11-20 lbs)',
+        M: 'M (21-50 lbs)',
+        L: 'L (51-90 lbs)',
+        XL: 'XL (91+ lbs)',
+      };
+      const notesParts = [];
+      if (sizeRange) notesParts.push(`Size Range: ${sizeLabelMap[sizeRange] || sizeRange}`);
+      if (selectedFurTypesArr.length > 0) notesParts.push(`Fur Types: ${selectedFurTypesArr.join(', ')}`);
+      const notesStr = notesParts.join(' | ');
+      if (notesStr) payload.notes = notesStr;
+
       const defaultPriceMap = {
         bath_price: "edit_bath_price",
         bath_trim_price: "edit_bath_trim_price",
@@ -397,10 +422,18 @@ document.addEventListener("DOMContentLoaded", () => {
         if (editingRow) {
           // Update breed name without destroying inner HTML structure
           const breedCell = editingRow.querySelector("td:first-child");
-          if (breedCell && breedName) {
-            const nameSpan = breedCell.querySelector(".breed-name span");
-            if (nameSpan) {
-              nameSpan.textContent = breedName;
+          if (breedCell) {
+            // Update breed name
+            if (breedName) {
+              const nameSpan = breedCell.querySelector(".breed-name span");
+              if (nameSpan) {
+                nameSpan.textContent = breedName;
+              }
+            }
+            // Update metadata (size range + fur types)
+            const metadataDiv = breedCell.querySelector('.breed-metadata');
+            if (metadataDiv && typeof notesStr !== 'undefined') {
+              metadataDiv.textContent = notesStr;
             }
           }
 
@@ -472,6 +505,11 @@ document.addEventListener("DOMContentLoaded", () => {
               const attr = key.replace("_price", "-price"); // e.g. bath_price -> bath-price
               editBtn.setAttribute(`data-${attr}`, document.getElementById(inputId)?.value || "");
             });
+            // Update fur types dataset
+            const selectedFurTypes = Array.from(document.querySelectorAll('#editBreedModal .fur-type-checkbox:checked'))
+              .map(cb => cb.value)
+              .join(',');
+            editBtn.setAttribute('data-breed-fur', selectedFurTypes);
           }
 
           // Update thumbnail if new image selected
@@ -504,9 +542,6 @@ document.addEventListener("DOMContentLoaded", () => {
         // Close modal
         const modalInstance = bootstrap.Modal.getInstance(document.getElementById("editBreedModal"));
         if (modalInstance) {
-          editModalEl.addEventListener("hidden.bs.modal", () => {
-            window.location.reload();
-          }, { once: true });
           modalInstance.hide();
         }
       } catch (err) {

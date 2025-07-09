@@ -137,6 +137,8 @@ class GroomingService(models.Model):
 class GroomingPrice(models.Model):
     breed = models.CharField(max_length=100)
     species = models.CharField(max_length=10, choices=Pet.SPECIES_CHOICES, default='dog')
+    # Average size range for this breed (e.g. XS, S, M, L, XL)
+    size_range = models.CharField(max_length=10, blank=True, null=True)
     breed_image = models.ImageField(upload_to='breed_images/', null=True, blank=True, help_text="Image of the breed")
     notes = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -147,6 +149,9 @@ class GroomingPrice(models.Model):
     bath_trim_price = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True, help_text="Price for bath and trim")
     furminator_price = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True, help_text="Price for furminator treatment")
     full_grooming_price = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True, help_text="Price for full grooming service")
+    
+    # Comma-separated list of fur types typical for this breed
+    fur_type = models.CharField(max_length=255, blank=True, null=True, help_text="Comma-separated list of fur types")
     
     def __str__(self):
         return f"{self.breed} ({self.get_species_display()})"

@@ -523,6 +523,8 @@ def grooming_prices_view(request):
                     grooming_price = GroomingPrice(
                         breed=breed,
                         species=species,
+                        size_range=size_range_code,
+                        fur_type=", ".join(fur_types),
                         bath_price=bath_price,
                         bath_trim_price=bath_trim_price,
                         furminator_price=furminator_price,

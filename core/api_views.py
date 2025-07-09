@@ -69,6 +69,13 @@ def breed_detail_api(request, breed_id):
         if "notes" in data:
             grooming_price.notes = data["notes"]
 
+        if "size_range" in data:
+            grooming_price.size_range = data["size_range"]
+
+        # Update fur type (comma-separated string)
+        if "fur_type" in data:
+            grooming_price.fur_type = data["fur_type"]
+
         for fld in [
             "bath_price",
             "bath_trim_price",
