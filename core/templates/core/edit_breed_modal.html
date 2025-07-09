@@ -25,6 +25,7 @@
               <div class="mb-3">
                 <label for="editBreedNameInput" class="form-label">Breed Name</label>
                 <input type="text" class="form-control" id="editBreedNameInput" name="breed_name" required>
+                <div class="invalid-feedback d-none">Breed name is required.</div>
               </div>
               <div class="mb-3">
                 <label for="editSpeciesSelect" class="form-label">Species</label>
@@ -104,7 +105,8 @@
                 <label for="edit_bath_price" class="price-label">Bath</label>
                 <div class="input-group price-input-container">
                   <span class="input-group-text">$</span>
-                  <input type="number" id="edit_bath_price" name="edit_bath_price" class="form-control price-input" step="any" min="0" placeholder="-" inputmode="decimal">
+                  <input type="number" id="edit_bath_price" name="edit_bath_price" class="form-control price-input" step="any" min="0" placeholder="-" inputmode="decimal" required>
+                  <div class="invalid-feedback d-none">Bath price is required.</div>
                 </div>
               </div>
             </div>

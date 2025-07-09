@@ -53,7 +53,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const speciesSelect = document.getElementById("editSpeciesSelect");
     const imagePreviewDiv = document.getElementById("editBreedImagePreview");
 
-    if (breedInput) breedInput.value = breedName || "";
+    if (breedInput) {
+      breedInput.value = breedName || "";
+      // Store the original name (lower-cased) so we can allow it without flagging as duplicate
+      breedInput.dataset.originalName = (breedName || "").trim().toLowerCase();
+    }
     if (idInput) idInput.value = breedId || "";
     if (speciesSelect) speciesSelect.value = breedSpecies;
 
@@ -277,12 +281,80 @@ document.addEventListener("DOMContentLoaded", () => {
     const saveBtn = document.getElementById("saveBreedEditBtn");
     if (!saveBtn) return;
 
-    // Enable button once the user starts editing any field
+    // ---- Validation helpers ----
     const editForm = document.getElementById("editBreedForm");
+
+    function validateEditForm() {
+  if (!editForm) return false;
+  let isValid = true;
+
+  const breedInput = document.getElementById("editBreedNameInput");
+  const bathInput = document.getElementById("edit_bath_price");
+
+  // ---------------------------
+  // Validate Breed Name field
+  // ---------------------------
+  if (breedInput) {
+    const valueTrim = breedInput.value.trim();
+    const feedbackDiv = breedInput.nextElementSibling;
+
+    // Required validation first
+    if (valueTrim === "") {
+      breedInput.classList.add("is-invalid");
+      if (feedbackDiv) {
+        feedbackDiv.textContent = "Breed name is required.";
+        feedbackDiv.classList.remove("d-none");
+      }
+      isValid = false;
+    } else {
+      // Duplicate name validation (case-insensitive, ignoring the current breed original name)
+      const originalName = (breedInput.dataset.originalName || "").toLowerCase();
+      const currentName = valueTrim.toLowerCase();
+      let isDuplicate = false;
+      if (currentName !== originalName) {
+        const existingNames = Array.from(document.querySelectorAll('.breed-name span'))
+          .map(el => el.textContent.trim().toLowerCase());
+        isDuplicate = existingNames.includes(currentName);
+      }
+
+      if (isDuplicate) {
+        breedInput.classList.add("is-invalid");
+        if (feedbackDiv) {
+          feedbackDiv.textContent = "This breed name already exists.";
+          feedbackDiv.classList.remove("d-none");
+        }
+        isValid = false;
+      } else {
+        breedInput.classList.remove("is-invalid");
+        feedbackDiv?.classList.add("d-none");
+      }
+    }
+  }
+
+  // ---------------------------
+  // Validate Bath Price field
+  // ---------------------------
+  if (bathInput) {
+    if (bathInput.value.trim() === "") {
+      bathInput.classList.add("is-invalid");
+      bathInput.parentElement.querySelector('.invalid-feedback')?.classList.remove("d-none");
+      isValid = false;
+    } else {
+      bathInput.classList.remove("is-invalid");
+      bathInput.parentElement.querySelector('.invalid-feedback')?.classList.add("d-none");
+    }
+  }
+
+  return isValid;
+}
+
+
+    // Revalidate on every change to keep Save button state accurate
     if (editForm) {
-      editForm.addEventListener("input", () => {
-        saveBtn.disabled = false;
-      });
+      const revalidate = () => {
+        saveBtn.disabled = !validateEditForm();
+      };
+      editForm.addEventListener("input", revalidate);
     }
 
     function getCsrfToken() {
@@ -303,7 +375,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     saveBtn.addEventListener("click", async () => {
-      if (saveBtn.disabled) return;
+      if (!validateEditForm()) {
+        const firstInvalid = editForm ? editForm.querySelector(".is-invalid") : null;
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
 
       const originalHtml = saveBtn.innerHTML;
       saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Saving...';
