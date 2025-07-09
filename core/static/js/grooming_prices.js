@@ -450,6 +450,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
     
+    // Expose globally so other scripts (e.g., grooming_prices_edit.js) can reuse it
+    window.showNotification = showNotification;
+
     // Function to clear all notifications
     function clearNotifications() {
         const notifications = document.querySelectorAll('.notification-container .alert');
@@ -722,8 +725,9 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
         
-        // Function to show notification
-        function showNotification(message, type = 'success') {
+
+/* Duplicate showNotification body removed to avoid redeclaration
+
             // Create notification element
             const notification = document.createElement('div');
             notification.className = `alert alert-${type} notification`;
@@ -765,7 +769,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }, 300);
             }, 5000);
-        }
+*/
+
         
         // We're not adding an event listener for addServiceBtn here
         // The functionality is now handled exclusively in services.js to avoid conflicts

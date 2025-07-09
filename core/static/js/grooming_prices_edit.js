@@ -615,7 +615,8 @@ document.addEventListener("DOMContentLoaded", () => {
               editBtn.setAttribute("data-breed-image", URL.createObjectURL(fileInput.files[0]));
             }
             Object.entries(defaultPriceMap).forEach(([key, inputId]) => {
-              const attr = key.replace("_price", "-price"); // e.g. bath_price -> bath-price
+              // Convert all underscores to hyphens so keys like full_grooming_price become full-grooming-price
+              const attr = key.replace(/_/g, "-");
               editBtn.setAttribute(`data-${attr}`, document.getElementById(inputId)?.value || "");
             });
             // Update fur types dataset
@@ -649,17 +650,18 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        // Inform the user
-        const msgContainer = document.getElementById("message-container");
-        if (msgContainer) {
-          msgContainer.innerHTML = '<div class="alert alert-success">Breed updated successfully.</div>';
-        }
-
-        // Close modal
+        // Close modal first to avoid toast being hidden behind the backdrop
         const modalInstance = bootstrap.Modal.getInstance(document.getElementById("editBreedModal"));
         if (modalInstance) {
           modalInstance.hide();
         }
+
+        // Show success notification (top-right toast) *after* the modal is dismissed
+        setTimeout(() => {
+          if (typeof showNotification === 'function') {
+            showNotification('Breed updated successfully.', 'success');
+          }
+        }, 300);
       } catch (err) {
         console.error(err);
         alert(err.message || "An error occurred while updating the breed.");
