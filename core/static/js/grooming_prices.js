@@ -426,7 +426,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     // Function to show notifications
-    function showNotification(message, type) {
+    function showNotification(message, type = 'success') {
         const notificationContainer = document.querySelector('.notification-container') || document.createElement('div');
         
         if (!document.querySelector('.notification-container')) {
@@ -440,10 +440,18 @@ document.addEventListener('DOMContentLoaded', function() {
         
         const notification = document.createElement('div');
         notification.className = `alert alert-${type} alert-dismissible fade show`;
-        notification.innerHTML = `
-            ${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        `;
+
+        // Safely insert message text to avoid XSS
+        const msgSpan = document.createElement('span');
+        msgSpan.textContent = message;
+        notification.appendChild(msgSpan);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'btn-close';
+        closeBtn.setAttribute('data-bs-dismiss', 'alert');
+        closeBtn.setAttribute('aria-label', 'Close');
+        notification.appendChild(closeBtn);
         
         notificationContainer.appendChild(notification);
         
@@ -1022,12 +1030,19 @@ document.addEventListener('DOMContentLoaded', function() {
                     event.preventDefault();
                     // Create a message element
                     const messageContainer = document.getElementById('message-container');
-                    messageContainer.innerHTML = `
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            Please select at least one fur type.
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    `;
+                    // Clear previous
+                    messageContainer.innerHTML = "";
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+                    alertDiv.setAttribute('role', 'alert');
+                    alertDiv.textContent = 'Please select at least one fur type.';
+                    const closeBtn = document.createElement('button');
+                    closeBtn.type = 'button';
+                    closeBtn.className = 'btn-close';
+                    closeBtn.setAttribute('data-bs-dismiss', 'alert');
+                    closeBtn.setAttribute('aria-label', 'Close');
+                    alertDiv.appendChild(closeBtn);
+                    messageContainer.appendChild(alertDiv);
                     // Scroll to the top of the form to see the message
                     document.querySelector('.dropdown-content').scrollTop = 0;
                 }
