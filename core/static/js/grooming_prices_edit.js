@@ -650,8 +650,8 @@ document.addEventListener("DOMContentLoaded", () => {
             editBtn.setAttribute('data-breed-fur', selectedFurTypes);
           }
 
-          // Re-sort table rows alphabetically by breed name
-          sortBreedTable();
+          // Reposition the edited row to maintain alphabetical order without full resort
+          repositionRowAlphabetically(editingRow);
 
           // Update thumbnail if new image selected
           if (hasImageFile && breedCell) {
@@ -714,6 +714,27 @@ document.addEventListener("DOMContentLoaded", () => {
       return nameA.localeCompare(nameB);
     });
     rows.forEach((row) => tbody.appendChild(row));
+  }
+
+  // Helper: reinsert a single row at its correct sorted position without fully resorting the table
+  function repositionRowAlphabetically(row) {
+    if (!row) return;
+    const tbody = row.parentElement;
+    if (!tbody) return;
+    const rowName = row.querySelector('.breed-name span')?.textContent.trim().toLowerCase() || '';
+    const siblings = Array.from(tbody.querySelectorAll('tr')).filter(r => r !== row);
+    let inserted = false;
+    for (const sibling of siblings) {
+      const sibName = sibling.querySelector('.breed-name span')?.textContent.trim().toLowerCase() || '';
+      if (rowName.localeCompare(sibName) < 0) {
+        tbody.insertBefore(row, sibling);
+        inserted = true;
+        break;
+      }
+    }
+    if (!inserted) {
+      tbody.appendChild(row);
+    }
   }
 
   function setImagePreview(previewDiv, url) {
