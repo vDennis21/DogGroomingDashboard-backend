@@ -104,6 +104,12 @@ function validateGroomingPricesTab() {
 
 // Initialize all event handlers when the DOM is fully loaded
 document.addEventListener('DOMContentLoaded', function() {
+    // Guard against duplicate initialization (e.g., HTMX/Turbolinks page swaps)
+    if (window.__groomingPricesInitDone) {
+        console.debug('[grooming_prices.js] Initialization already done, skipping re-bind');
+        return;
+    }
+    window.__groomingPricesInitDone = true;
     // Initialize search form functionality
     const searchForm = document.getElementById('searchForm');
     const searchInput = document.getElementById('searchInput');
@@ -716,7 +722,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         // Services button click event
-        if (servicesBtn) {
+        if (servicesBtn && !servicesBtn.dataset.listenerAdded) {
+            servicesBtn.dataset.listenerAdded = 'true';
             servicesBtn.addEventListener('click', function(event) {
                 event.preventDefault();
                 // Open the services modal instead of a dropdown
@@ -726,7 +733,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
 
-/* Duplicate showNotification body removed to avoid redeclaration
+
 
             // Create notification element
             const notification = document.createElement('div');
@@ -769,7 +776,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }, 300);
             }, 5000);
-*/
+
 
         
         // We're not adding an event listener for addServiceBtn here

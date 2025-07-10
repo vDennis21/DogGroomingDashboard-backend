@@ -118,7 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // ------------------
-    // Default Service Prices
+    // Default Service Prices (read directly from the row)
     // ------------------
     const priceInputs = {
       bath: document.getElementById("edit_bath_price"),
@@ -127,10 +127,34 @@ document.addEventListener("DOMContentLoaded", () => {
       full: document.getElementById("edit_full_grooming_price"),
     };
 
-    if (priceInputs.bath)   priceInputs.bath.value = editBtn.getAttribute("data-bath-price") || "";
-    if (priceInputs.bathTrim) priceInputs.bathTrim.value = editBtn.getAttribute("data-bath-trim-price") || "";
-    if (priceInputs.furminator) priceInputs.furminator.value = editBtn.getAttribute("data-furminator-price") || "";
-    if (priceInputs.full) priceInputs.full.value = editBtn.getAttribute("data-full-grooming-price") || "";
+    // Resolve the <tr> element that owns this edit button so we can query its cells
+    const priceRowEl = editBtn.closest("tr");
+
+    // Build a map { normalizedHeaderText : serviceId }
+    const headerMap = {};
+    document.querySelectorAll('.prices-table th.service-header[data-service-id]').forEach(th => {
+      const key = th.textContent.trim().toLowerCase();
+      headerMap[key] = th.dataset.serviceId;
+    });
+
+    const getPriceByKey = (headerKey) => {
+      const sid = headerMap[headerKey];
+      if (!sid || !priceRowEl) return "";
+      const priceEl = priceRowEl.querySelector(`td.service-column[data-service-id="${sid}"] .price-value`);
+      if (!priceEl) return "";
+      return priceEl.textContent.trim().replace(/[^0-9.]/g, "");
+    };
+
+    if (priceInputs.bath)      priceInputs.bath.value      = getPriceByKey('bath');
+    if (priceInputs.bathTrim)  priceInputs.bathTrim.value  = getPriceByKey('bath & trim') || getPriceByKey('bath and trim') || getPriceByKey('bath trim');
+    if (priceInputs.furminator) priceInputs.furminator.value = getPriceByKey('furminator');
+    if (priceInputs.full)      priceInputs.full.value      = getPriceByKey('full grooming');
+
+    // Fallback to data-attributes if something wasn't captured (e.g., missing header match)
+    if (priceInputs.bath && priceInputs.bath.value === "")          priceInputs.bath.value = editBtn.getAttribute("data-bath-price") || "";
+    if (priceInputs.bathTrim && priceInputs.bathTrim.value === "")  priceInputs.bathTrim.value = editBtn.getAttribute("data-bath-trim-price") || "";
+    if (priceInputs.furminator && priceInputs.furminator.value === "") priceInputs.furminator.value = editBtn.getAttribute("data-furminator-price") || "";
+    if (priceInputs.full && priceInputs.full.value === "")          priceInputs.full.value = editBtn.getAttribute("data-full-grooming-price") || "";
 
     // ------------------
     // Custom Services Dynamic Fields

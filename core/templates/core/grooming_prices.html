@@ -181,13 +181,13 @@
                     </button>
                 </form>
                 <div class="action-buttons">
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBreedModal" style="white-space: nowrap; font-size: 0.95rem; padding: 0.4rem 0.8rem;">
+                    <button class="btn btn-primary btn-compact" data-bs-toggle="modal" data-bs-target="#addBreedModal">
                         <i class="bi bi-plus-circle"></i> Add New Breed
                     </button>
-                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#priceCalculatorModal" style="white-space: nowrap; font-size: 0.95rem; padding: 0.4rem 0.8rem; pointer-events: none; opacity: 0.65;" disabled>
+                    <button class="btn btn-success btn-compact" style="pointer-events: none; opacity: 0.65;" disabled aria-disabled="true" tabindex="-1">
                         <i class="bi bi-calculator"></i> Price Calculator
                     </button>
-                    <button class="btn btn-info" id="servicesBtn" data-bs-toggle="modal" data-bs-target="#servicesModal" style="white-space: nowrap; font-size: 0.95rem; padding: 0.4rem 0.8rem; color: white;">
+                    <button class="btn btn-info btn-compact text-white" id="servicesBtn" data-bs-toggle="modal" data-bs-target="#servicesModal">
                         <i class="bi bi-gear"></i> Services
                     </button>
                 </div>
@@ -236,9 +236,9 @@
                         <table class="table table-bordered">
                             <thead>
                                 <tr>
-                                    <th>Service Name</th>
-                                    <th>Description</th>
-                                    <th class="text-center" style="width: 120px;">Hide/Unhide</th>
+                                    <th scope="col">Service Name</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col" class="text-center" style="width: 120px;">Hide/Unhide</th>
                                 </tr>
                             </thead>
                             <tbody id="defaultServicesTableBody">
@@ -272,9 +272,9 @@
                         <table class="table table-bordered">
                             <thead>
                                 <tr>
-                                    <th>Service Name</th>
-                                    <th>Description</th>
-                                    <th class="text-center" style="width: 120px;">Hide/Unhide</th>
+                                    <th scope="col">Service Name</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col" class="text-center" style="width: 120px;">Hide/Unhide</th>
                                 </tr>
                             </thead>
                             <tbody id="customServicesTableBody">
@@ -358,20 +358,20 @@
                     <table class="prices-table">
                     <thead>
                         <tr>
-                            <th>Breed</th>
+                            <th scope="col">Breed</th>
                             <!-- Default services -->
                             {% for service in services %}
                                 {% if service.is_default %}
-                                <th class="service-header" data-service-id="{{ service.id }}" {% if service.is_hidden %}style="display:none;"{% endif %}>{{ service.name }}</th>
+                                <th scope="col" class="service-header" data-service-id="{{ service.id }}" {% if service.is_hidden %}style="display:none;"{% endif %}>{{ service.name }}</th>
                                 {% endif %}
                             {% endfor %}
                             <!-- Custom services -->
                             {% for service in services %}
                                 {% if not service.is_default %}
-                                <th class="service-header" data-service-id="{{ service.id }}" {% if service.is_hidden %}style="display:none;"{% endif %}>{{ service.name }}</th>
+                                <th scope="col" class="service-header" data-service-id="{{ service.id }}" {% if service.is_hidden %}style="display:none;"{% endif %}>{{ service.name }}</th>
                                 {% endif %}
                             {% endfor %}
-                            <th style="position: sticky !important; right: 0 !important; top: 0 !important; z-index: 9999 !important; background-color: #f8f9fa !important; border-left: 1px solid #dee2e6 !important;">Actions</th>
+                            <th scope="col" style="position: sticky !important; right: 0 !important; top: 0 !important; z-index: 9999 !important; background-color: #f8f9fa !important; border-left: 1px solid #dee2e6 !important;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -380,10 +380,10 @@
                                 <td>
                                     <div class="breed-info">
                                         {% if price.breed_image %}
-                                            <img src="{{ price.breed_image.url }}" alt="{{ price.breed }}" class="breed-thumbnail">
+                                            <img src="{{ price.breed_image.url }}" alt="Image of {{ price.breed }}" class="breed-thumbnail">
                                         {% else %}
                                             <div class="breed-thumbnail">
-                                                <i class="bi bi-image" style="font-size: 1.5rem; display: flex; height: 100%; align-items: center; justify-content: center;"></i>
+                                                <i class="bi bi-image" aria-label="Placeholder image for {{ price.breed }}" style="font-size: 1.5rem; display: flex; height: 100%; align-items: center; justify-content: center;"></i>
                                             </div>
                                         {% endif %}
                                         <div class="breed-details">
