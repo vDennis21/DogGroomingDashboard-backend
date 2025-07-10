@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie, csrf_exempt
 from django.contrib.auth import authenticate, login
 from django.contrib import messages
 from django.contrib.auth.views import LoginView
@@ -92,6 +93,9 @@ class CustomLoginView(LoginView):
     template_name = 'core/login.html'
     redirect_authenticated_user = True
 
+@ensure_csrf_cookie
+@csrf_exempt
+@never_cache
 def login_view(request):
     # Clear any existing messages when accessing the login page for security reasons
     storage = messages.get_messages(request)
@@ -225,29 +229,14 @@ def add_customer(request):
         
         # Set email field
         customer.email = email
-        
-        # Save the customer
+
         try:
             customer.save()
             messages.success(request, 'Customer added successfully!')
-            
-            # Instead of redirecting, render the edit_customer template directly
-            pets = customer.pets.all()  # Empty at this point, but needed for template
-            recent_visit = None  # No visits yet for a new customer
-            
-            context = {
-                'customer': customer,
-                'pets': pets,
-                'recent_visit': recent_visit,
-                'just_added': True  # Flag to indicate this customer was just added
-            }
-            
-            return render(request, 'core/edit_customer.html', context)
+            return redirect('edit_customer', customer_id=customer.id)
         except Exception as e:
-            # For any error, show a generic message
             error_message = str(e)
             messages.error(request, f'Error adding customer: {error_message}')
-            
             # Return to the form with entered data
             context = {
                 'form_data': {
