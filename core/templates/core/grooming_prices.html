@@ -552,6 +552,16 @@
 
 {% include 'core/edit_breed_modal.html' %}
 
+<!-- Breed Image Lightbox Modal -->
+<div class="modal fade" id="breedImageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-transparent border-0 text-center position-relative">
+      <button type="button" class="btn-close position-absolute end-0 top-0 m-2" data-bs-dismiss="modal" aria-label="Close"></button>
+      <img id="breedImageModalImg" src="" alt="Breed image" class="img-fluid rounded shadow">
+    </div>
+  </div>
+</div>
+
 <!-- No additional script needed as we've consolidated all functionality in the main script -->
 
 <!-- Using native table scrollbar instead of fixed scrollbar -->

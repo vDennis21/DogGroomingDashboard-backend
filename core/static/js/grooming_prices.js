@@ -1311,4 +1311,23 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+  // ----------------------------
+  // Image lightbox for breed thumbnails
+  // ----------------------------
+  const pricesTable = document.querySelector('.prices-table');
+  if (pricesTable) {
+      pricesTable.addEventListener('click', function (e) {
+          const img = e.target.closest('img.breed-thumbnail');
+          if (!img) return;
+          const modalEl = document.getElementById('breedImageModal');
+          const modalImg = document.getElementById('breedImageModalImg');
+          if (!modalEl || !modalImg) return;
+          modalImg.src = img.src;
+          modalImg.alt = img.alt || 'Breed image';
+          const existing = bootstrap.Modal.getInstance(modalEl);
+          const modal = existing ? existing : new bootstrap.Modal(modalEl);
+          modal.show();
+      });
+  }
+
 }); // End of DOMContentLoaded event listener

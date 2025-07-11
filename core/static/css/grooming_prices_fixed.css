@@ -170,7 +170,12 @@
     margin-bottom: 10px;
     gap: 15px;
 }
-/* Modal customizations */
+/* Modal specific overrides */
+/* Prevent clicks on modal dialog's padding/margins from being treated as backdrop clicks */
+#addBreedModal .modal-dialog {
+    pointer-events: auto;
+}
+
 .modal-dialog.modal-lg {
     max-width: 650px;
 }
