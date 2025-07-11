@@ -124,6 +124,21 @@ def login_view(request):
 def dashboard_view(request):
     return render(request, 'core/dashboard.html')
 
+# Employees Page
+
+@login_required
+@never_cache
+def reporting_view(request):
+    """Render the Reporting blank dashboard page"""
+    return render(request, 'core/reporting.html')
+
+# Reporting Page
+@login_required
+@never_cache
+def employees_view(request):
+    """Render the Employees blank dashboard page"""
+    return render(request, 'core/employees.html')
+
 @login_required
 @never_cache
 def edit_customer(request, customer_id):
