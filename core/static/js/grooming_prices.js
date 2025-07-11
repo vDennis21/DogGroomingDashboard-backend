@@ -109,6 +109,22 @@ document.addEventListener('DOMContentLoaded', function() {
         console.debug('[grooming_prices.js] Re-initializing after AJAX navigation');
     }
     window.__groomingPricesInitDone = true;
+
+    // ---------------------------------------
+    // Global fix: ensure leftover modal backdrop
+    // ---------------------------------------
+    if (!window.__globalModalBackdropCleanupAdded) {
+        document.addEventListener('hidden.bs.modal', function () {
+            // If there are no visible modals, remove stray backdrops and restore body
+            if (document.querySelectorAll('.modal.show').length === 0) {
+                document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+                document.body.classList.remove('modal-open');
+                document.body.style.overflow = '';
+                document.body.style.paddingRight = '';
+            }
+        });
+        window.__globalModalBackdropCleanupAdded = true;
+    }
     // Initialize search form functionality
     const searchForm = document.getElementById('searchForm');
     const searchInput = document.getElementById('searchInput');
