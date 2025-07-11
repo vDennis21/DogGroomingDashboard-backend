@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateActiveSidebar(pathname) {
+        updateSubtitle(pathname);
         const links = document.querySelectorAll('.sidebar-menu-link');
         links.forEach(l => l.classList.remove('active'));
         const match = Array.from(links).find(l => {
@@ -44,6 +45,34 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (match) match.classList.add('active');
     }
+
+    // Update header subtitle based on current path
+    function updateSubtitle(pathname){
+        const subtitleEl = document.querySelector('.brand-dashboard-title');
+        if(!subtitleEl) return;
+        // Normalize pathname (remove trailing slash)
+        if(pathname.length>1 && pathname.endsWith('/')) pathname = pathname.slice(0,-1);
+        // Get sidebar labels mapping
+        let label = 'Dashboard';
+        const link = Array.from(document.querySelectorAll('.sidebar-menu-link')).find(l=>{
+            try{
+                return new URL(l.getAttribute('href'), location.origin).pathname.replace(/\/$/,'') === pathname;
+            }catch{ return false; }
+        });
+        if(link){
+            const span = link.querySelector('.sidebar-label');
+            if(span){
+                const text = span.textContent.trim();
+                if(text && text!=='Home'){
+                    label = `Dashboard > ${text}`;
+                }
+            }
+        }
+        subtitleEl.textContent = label;
+    }
+
+    // Run on initial load
+    updateSubtitle(location.pathname);
 
     let isNavigating = false;
 
