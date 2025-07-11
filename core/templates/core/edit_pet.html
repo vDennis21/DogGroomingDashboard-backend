@@ -477,7 +477,7 @@
         display: none;
         justify-content: center;
         align-items: center;
-        z-index: 1000;
+        z-index: 1100;
     }
     
     .modal-container {
@@ -690,6 +690,7 @@
                         <div class="form-group">
                             <label for="breed">Breed</label>
                             <input type="text" id="breed" name="breed" class="form-control" value="{{ pet.breed }}" placeholder="Enter breed" {% if pet.breed_uncertain %}disabled{% endif %}>
+                            <div id="breedSuggestions" class="breed-suggestions"></div>
                             <div class="form-check mt-2">
                                 <input class="form-check-input" type="checkbox" id="breed_uncertain" name="breed_uncertain" {% if pet.breed_uncertain %}checked{% endif %} onchange="toggleBreedField()">
                                 <label class="form-check-label" for="breed_uncertain">
@@ -815,6 +816,7 @@
             <button id="modal-cancel" class="modal-btn modal-btn-cancel">Cancel</button>
             <form method="post" action="{% url 'delete_pet' pet.id %}" style="display: inline;">
                 {% csrf_token %}
+                <input type="hidden" name="customer_id" value="{{ pet.owner.id }}">
                 <button type="submit" id="modal-confirm" class="modal-btn modal-btn-confirm">Delete</button>
             </form>
         </div>
@@ -858,6 +860,7 @@
         const breedUncertainCheckbox = document.getElementById('breed_uncertain');
         const breedField = document.getElementById('breed');
         const sizeRangeSection = document.getElementById('sizeRangeSection');
+        const breedInput = breedField;
         
         breedUncertainCheckbox.addEventListener('change', function() {
             if (this.checked) {
@@ -956,12 +959,29 @@
         const modal = document.getElementById('delete-modal');
         const cancelButton = document.getElementById('modal-cancel');
         const petNamePlaceholder = document.getElementById('pet-name-placeholder');
+        const confirmButton = document.getElementById('modal-confirm');
+        let deleteSubmitting = false;
         
         deleteButton.addEventListener('click', function() {
             petNamePlaceholder.textContent = document.getElementById('name').value;
             modal.style.display = 'flex';
         });
         
+        // Prevent duplicate submissions without blocking the first one
+        const deleteForm = confirmButton.closest('form');
+        deleteForm.addEventListener('submit', function (e) {
+            if (deleteSubmitting) {
+                e.preventDefault();
+                return;
+            }
+            deleteSubmitting = true;
+            // Disable the button AFTER the current event loop tick so the
+            // first submission still proceeds normally.
+            setTimeout(() => {
+                confirmButton.disabled = true;
+            }, 0);
+        });
+
         cancelButton.addEventListener('click', function() {
             modal.style.display = 'none';
         });

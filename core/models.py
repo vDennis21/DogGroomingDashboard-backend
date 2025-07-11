@@ -174,3 +174,21 @@ class ServicePrice(models.Model):
         unique_together = ['grooming_price', 'service']
         verbose_name = 'Service Price'
         verbose_name_plural = 'Service Prices'
+
+# --------------------------------------------------
+# Signal handlers to clean up avatar images
+# --------------------------------------------------
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+
+@receiver(post_delete, sender=Customer)
+def delete_customer_avatar(sender, instance, **kwargs):
+    """Remove the avatar file from storage when a Customer is deleted."""
+    if instance.avatar:
+        instance.avatar.delete(False)
+
+@receiver(post_delete, sender=Pet)
+def delete_pet_avatar(sender, instance, **kwargs):
+    """Remove the avatar file from storage when a Pet is deleted."""
+    if instance.avatar:
+        instance.avatar.delete(False)

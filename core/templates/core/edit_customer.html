@@ -236,7 +236,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        z-index: 1000;
+        z-index: 1100;
         opacity: 0;
         visibility: hidden;
         transition: opacity 0.3s ease, visibility 0.3s ease;
@@ -577,6 +577,8 @@
         const modalCancel = document.getElementById('modal-cancel');
         const modalConfirm = document.getElementById('modal-confirm');
         const customerNamePlaceholder = document.getElementById('customer-name-placeholder');
+        // Flag to prevent duplicate deletion requests
+        let deleteSubmitting = false;
         
         if (deleteBtn && deleteModal) {
             // Open modal when delete button is clicked
@@ -593,20 +595,24 @@
                 document.body.style.overflow = ''; // Restore scrolling
             });
             
-            // Handle delete confirmation
-            modalConfirm.addEventListener('click', function() {
+            // Handle delete confirmation (only once per click)
+            modalConfirm.addEventListener('click', function () {
+                if (deleteSubmitting) return; // Guard against duplicate clicks
+                deleteSubmitting = true;
+                modalConfirm.disabled = true; // Visually disable the button
+
                 // Create and submit a form to delete the customer
                 const form = document.createElement('form');
                 form.method = 'POST';
                 form.action = '{% url "delete_customer" customer.id %}';
-                
+
                 // Add CSRF token
                 const csrfToken = document.createElement('input');
                 csrfToken.type = 'hidden';
                 csrfToken.name = 'csrfmiddlewaretoken';
                 csrfToken.value = document.querySelector('[name=csrfmiddlewaretoken]').value;
                 form.appendChild(csrfToken);
-                
+
                 document.body.appendChild(form);
                 form.submit();
             });

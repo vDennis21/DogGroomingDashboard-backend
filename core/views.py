@@ -13,6 +13,8 @@ import re
 from .models import Customer, Pet, Visit, GroomingRecord, GroomingPhoto, GroomingPrice, GroomingService, ServicePrice
 from django.http import HttpResponse
 import json
+import hashlib
+import time
 
 @login_required
 @never_cache
@@ -207,6 +209,22 @@ def add_customer(request):
         address = request.POST.get('address')
         notes = request.POST.get('notes')
         
+        # Guard against accidental double submissions (rapid double-click)
+        fingerprint_data = {
+            'name': (name or '').strip().lower(),
+            'phone': (phone or '').strip(),
+            'second_phone': (second_phone or '').strip(),
+            'email': (email or '').strip().lower() if email else '',
+            'address': (address or '').strip(),
+        }
+        fp_hash = hashlib.sha256(json.dumps(fingerprint_data, sort_keys=True).encode()).hexdigest()
+        last_submission = request.session.get('last_customer_submission')
+        if last_submission and last_submission.get('hash') == fp_hash and time.time() - last_submission.get('ts', 0) < 10:
+            existing_id = last_submission.get('customer_id')
+            if existing_id and Customer.objects.filter(id=existing_id).exists():
+                messages.info(request, 'Customer added successfully!')
+                return redirect('edit_customer', customer_id=existing_id)
+        
         # Check if phone number is already in use
         if Customer.objects.filter(phone=phone).exists():
             messages.error(request, 'This phone number is already registered with another customer. Primary phone numbers must be unique.')
@@ -247,6 +265,12 @@ def add_customer(request):
 
         try:
             customer.save()
+            # Store fingerprint to prevent immediate double-submission
+            request.session['last_customer_submission'] = {
+                'hash': fp_hash,
+                'ts': time.time(),
+                'customer_id': customer.id,
+            }
             messages.success(request, 'Customer added successfully!')
             return redirect('edit_customer', customer_id=customer.id)
         except Exception as e:
@@ -282,19 +306,27 @@ def add_customer(request):
 @login_required
 @never_cache
 def delete_customer(request, customer_id):
-    customer = get_object_or_404(Customer, id=customer_id)
-    
+    """Delete a customer safely.
+
+    Handles duplicate or stale POST requests gracefully by redirecting
+    back to the customers list instead of showing a 404 if the customer
+    has already been removed (e.g., due to accidental double-submission
+    or multiple event listeners on the client).
+    """
     if request.method == 'POST':
-        # Store the name for the success message
+        try:
+            customer = Customer.objects.get(id=customer_id)
+        except Customer.DoesNotExist:
+            # Customer was already deleted – treat as a NO-OP and inform user
+            messages.info(request, 'Customer deleted successfully.')
+            return redirect('customers')
+
         customer_name = customer.name
-        
-        # Delete the customer
         customer.delete()
-        
         messages.success(request, f'Customer "{customer_name}" has been deleted successfully.')
         return redirect('customers')
-    
-    # If not a POST request, redirect to edit page
+
+    # For non-POST (e.g., GET) fall back to edit page – no change
     return redirect('edit_customer', customer_id=customer_id)
 
 @login_required
@@ -325,6 +357,26 @@ def add_pet(request, customer_id):
             messages.error(request, 'Breed is required unless uncertain is checked.')
             return render(request, 'core/add_pet.html', {'customer_id': customer_id})
             
+        # Guard against accidental double submissions (e.g., rapid double-click)
+        fingerprint_data = {
+            'customer_id': customer_id,
+            'name': (name or '').strip().lower(),
+            'species': species,
+            'breed': (breed or '').strip().lower(),
+            'breed_uncertain': breed_uncertain,
+            'size_range': size_range or '',
+            'fur_types': ','.join(fur_types) if fur_types else '',
+            'hair_color': (hair_color or '').strip().lower(),
+        }
+        fp_hash = hashlib.sha256(json.dumps(fingerprint_data, sort_keys=True).encode()).hexdigest()
+        last_submission = request.session.get('last_pet_submission')
+        if last_submission and last_submission.get('hash') == fp_hash and time.time() - last_submission.get('ts', 0) < 10:
+            # Duplicate detected within 10 seconds – redirect to the previously created pet
+            existing_pet_id = last_submission.get('pet_id')
+            if existing_pet_id:
+                messages.info(request, 'Pet Added successfully.')
+                return redirect('edit_pet', pet_id=existing_pet_id)
+            
         # Set breed to "Unknown" when breed_uncertain is checked
         if breed_uncertain:
             breed = "Unknown"
@@ -347,8 +399,14 @@ def add_pet(request, customer_id):
         # Save the pet
         try:
             pet.save()
+            # Store submission fingerprint to detect immediate duplicates
+            request.session['last_pet_submission'] = {
+                'hash': fp_hash,
+                'ts': time.time(),
+                'pet_id': pet.id,
+            }
             messages.success(request, f'Pet {name} added successfully!')
-            # Redirect to edit_pet view with just_added flag
+            # Redirect to edit_pet view
             return redirect('edit_pet', pet_id=pet.id)
         except Exception as e:
             messages.error(request, f'Error adding pet: {str(e)}')
@@ -451,20 +509,35 @@ def edit_pet(request, pet_id):
 @login_required
 @never_cache
 def delete_pet(request, pet_id):
-    pet = get_object_or_404(Pet, id=pet_id)
-    customer_id = pet.owner.id  # Store owner ID for redirect
-    
+    """Delete a pet safely.
+
+    Gracefully handles the case where the pet has already been removed – e.g.,
+    when the user or the UI triggers multiple deletion submissions – so the
+    user is never confronted with a 404 error page.
+    """
+
     if request.method == 'POST':
-        # Store the name for the success message
+        # Attempt to get the pet record; keep the owner's id from the POST
+        customer_id_from_post = request.POST.get('customer_id')
+
+        try:
+            pet = Pet.objects.get(id=pet_id)
+        except Pet.DoesNotExist:
+            # Pet was already deleted – no-op but still inform the user
+            messages.info(request, 'Pet deleted successfully.')
+            # If we still have the customer_id from the form, send the user back to that
+            # customer profile. Otherwise, fall back to the customers list.
+            if customer_id_from_post:
+                return redirect('edit_customer', customer_id=customer_id_from_post)
+            return redirect('customers')
+
+        customer_id = pet.owner.id
         pet_name = pet.name
-        
-        # Delete the pet
         pet.delete()
-        
         messages.success(request, f'Pet "{pet_name}" has been deleted successfully.')
         return redirect('edit_customer', customer_id=customer_id)
-    
-    # If not a POST request, redirect to edit page
+
+    # For GET or other methods – bounce back to edit screen
     return redirect('edit_pet', pet_id=pet_id)
 
 @login_required
