@@ -104,10 +104,9 @@ function validateGroomingPricesTab() {
 
 // Initialize all event handlers when the DOM is fully loaded
 document.addEventListener('DOMContentLoaded', function() {
-    // Guard against duplicate initialization (e.g., HTMX/Turbolinks page swaps)
+    // Allow re-initialization on AJAX navigation: simply log but continue
     if (window.__groomingPricesInitDone) {
-        console.debug('[grooming_prices.js] Initialization already done, skipping re-bind');
-        return;
+        console.debug('[grooming_prices.js] Re-initializing after AJAX navigation');
     }
     window.__groomingPricesInitDone = true;
     // Initialize search form functionality
@@ -1331,3 +1330,19 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
 }); // End of DOMContentLoaded event listener
+
+// If the script is loaded dynamically after the initial DOMContentLoaded event (e.g., via AJAX navigation),
+// the listener above will never fire. In that case, trigger the initialization manually by dispatching
+// a synthetic DOMContentLoaded event so the handler can run.
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    setTimeout(() => {
+        try {
+            document.dispatchEvent(new Event('DOMContentLoaded'));
+        } catch (e) {
+            // Some browsers may not allow dispatching DOMContentLoaded; as a fallback, call the handler directly
+            if (!window.__groomingPricesInitDone && typeof initGroomingPricesFallback === 'function') {
+                initGroomingPricesFallback();
+            }
+        }
+    }, 0);
+}

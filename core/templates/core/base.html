@@ -345,7 +345,7 @@
                 </a>
             </li>
             <li class="sidebar-menu-item">
-                <a href="{% url 'grooming_prices' %}" class="sidebar-menu-link {% if request.resolver_match.url_name == 'grooming_prices' %}active{% endif %}">
+                <a href="{% url 'grooming_prices' %}" class="sidebar-menu-link ajax-link {% if request.resolver_match.url_name == 'grooming_prices' %}active{% endif %}">
                     <i class="bi bi-tag"></i>
                     <span class="sidebar-label">Grooming Prices</span>
                 </a>
@@ -383,29 +383,35 @@
     
     {% block extra_js %}{% endblock %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+function initTopbarInteractions(){
     // Hamburger sidebar toggle
     var sidebarToggle = document.getElementById('sidebarToggle');
-    if (sidebarToggle) {
-        sidebarToggle.addEventListener('click', function() {
+    if (sidebarToggle && !sidebarToggle.dataset.listenerAdded){
+        sidebarToggle.dataset.listenerAdded = 'true';
+        sidebarToggle.addEventListener('click', function(){
             document.body.classList.toggle('sidebar-collapsed');
         });
     }
     // User menu dropdown
     var userMenuButton = document.getElementById('userMenuButton');
     var userMenuDropdown = document.getElementById('userMenuDropdown');
-    if (userMenuButton && userMenuDropdown) {
-        userMenuButton.addEventListener('click', function(e) {
+    if (userMenuButton && userMenuDropdown && !userMenuButton.dataset.listenerAdded){
+        userMenuButton.dataset.listenerAdded = 'true';
+        userMenuButton.addEventListener('click', function(e){
             e.stopPropagation();
             userMenuDropdown.classList.toggle('show');
         });
-        document.addEventListener('click', function(e) {
-            if (!userMenuDropdown.contains(e.target) && !userMenuButton.contains(e.target)) {
+        document.addEventListener('click', function(e){
+            if (!userMenuDropdown.contains(e.target) && !userMenuButton.contains(e.target)){
                 userMenuDropdown.classList.remove('show');
             }
         });
     }
-});
+}
+// Initial run after full page load
+document.addEventListener('DOMContentLoaded', initTopbarInteractions);
+// Re-run after AJAX navigation to ensure listeners exist
+document.addEventListener('ajaxPageReady', initTopbarInteractions);
 </script>
 </body>
 </html> 

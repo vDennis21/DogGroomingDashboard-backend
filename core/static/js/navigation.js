@@ -2,6 +2,8 @@
 // Ensures smooth content replacement, loader overlay and history support.
 
 document.addEventListener('DOMContentLoaded', () => {
+    if (window.__navigationInitDone) return; // Prevent double init when synthetic DOMContentLoaded dispatched
+    window.__navigationInitDone = true;
     const mainContent = document.querySelector('main.main-content');
     const loader = document.getElementById('pageLoader');
 
@@ -43,8 +45,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (match) match.classList.add('active');
     }
 
+    let isNavigating = false;
+
     function loadPage(url, pushState = true) {
+        // Prevent concurrent navigations (e.g., user spam-clicking links)
+        if (isNavigating) return;
+        isNavigating = true;
         showLoader();
+        // Capture existing page-specific assets so we can remove them AFTER the next page is ready
+        const oldPageAssets = Array.from(document.querySelectorAll('link[data-ajax-page], style[data-ajax-page], script[data-ajax-page]'));
+        // NOTE: Do NOT remove them yet to avoid a flash of unstyled content (FOUC).
         fadeOut();
 
         fetch(url, {
@@ -59,56 +69,109 @@ document.addEventListener('DOMContentLoaded', () => {
                 const doc = parser.parseFromString(html, 'text/html');
 
                 // Inject any new page-specific stylesheets not already present
-                // Inject external stylesheets
+                // Inject external stylesheets and wait for them to load
+                const styleLoadPromises = [];
                 doc.querySelectorAll('link[rel="stylesheet"]').forEach(styleLink => {
                     const href = styleLink.getAttribute('href');
                     if (href && !document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
                         const clone = styleLink.cloneNode(true);
+                        clone.setAttribute('data-ajax-page', '');
+                        styleLoadPromises.push(new Promise(res => {
+                            clone.onload = res;
+                            clone.onerror = res; // still resolve on error to avoid hang
+                        }));
                         document.head.appendChild(clone);
                     }
                 });
 
-                // Inject inline <style> blocks (page-specific CSS)
+                // Inject inline <style> blocks (page-specific CSS) – always clone so that
+                // the next page keeps its own styles even if the previous page had identical CSS.
                 doc.querySelectorAll('style').forEach(styleTag => {
-                    const css = styleTag.textContent.trim();
-                    if (!css) return;
-                    const exists = Array.from(document.head.querySelectorAll('style')).some(s => s.textContent.trim() === css);
-                    if (!exists) {
-                        const clone = styleTag.cloneNode(true);
-                        document.head.appendChild(clone);
-                    }
+                    const clone = styleTag.cloneNode(true);
+                    clone.setAttribute('data-ajax-page', '');
+                    document.head.appendChild(clone);
                 });
 
                 const newMain = doc.querySelector('main.main-content');
                 if (newMain) {
                     mainContent.innerHTML = newMain.innerHTML;
                 }
-                // Inject external scripts once
+                // Inject external scripts once and wait for them to load
+                const scriptLoadPromises = [];
                 doc.querySelectorAll('script[src]').forEach(ext => {
                     const src = ext.getAttribute('src');
                     if (src && !document.querySelector(`script[src="${src}"]`)) {
                         const s = document.createElement('script');
                         s.src = src;
+                        s.setAttribute('data-ajax-page', '');
+                        // Resolve the promise when the script finishes loading (or errors)
+                        scriptLoadPromises.push(new Promise(res => {
+                            s.onload = res;
+                            s.onerror = res;
+                        }));
                         document.body.appendChild(s);
                     }
                 });
 
-                // Execute inline scripts immediately (mainly for small page-specific init)
-                doc.querySelectorAll('script:not([src])').forEach(inline => {
-                    if (inline.textContent) {
-                        try { new Function(inline.textContent)(); } catch(e){ console.error('Inline script error', e); }
-                    }
-                });
+                // Wait for both stylesheets and scripts to finish loading
+                Promise.all([...styleLoadPromises, ...scriptLoadPromises]).then(() => {
+                    // Execute inline <script> blocks (page-specific init) AFTER deps are ready
+                    doc.querySelectorAll('script:not([src])').forEach(inline => {
+                        // Skip Django template tags or empty
 
-                document.title = doc.title;
-                if (pushState) {
-                    history.pushState({}, '', url);
-                }
-                fadeIn();
-                updateActiveSidebar(new URL(url, location.origin).pathname);
+                        if (inline.textContent) {
+                            try { new Function(inline.textContent)(); } catch (e) { console.error('Inline script error', e); }
+                        }
+                    });
+
+                    document.title = doc.title;
+                    if (pushState) {
+                        history.pushState({}, '', url);
+                    }
+                    // Build sets of stylesheets and script srcs required by the NEW page
+                    const requiredStyleHrefs = new Set(
+                        Array.from(doc.querySelectorAll('link[rel="stylesheet"]')).map(l => l.getAttribute('href'))
+                    );
+                    const requiredScriptSrcs = new Set(
+                        Array.from(doc.querySelectorAll('script[src]')).map(s => s.getAttribute('src'))
+                    );
+
+                    // Now that all new assets are loaded, remove ONLY the previous page-specific assets
+                    // that are NOT required anymore. This prevents us from accidentally removing shared
+                    // CSS/JS used by multiple pages.
+                    oldPageAssets.forEach(el => {
+                        if (el.tagName === 'LINK' && el.getAttribute('rel') === 'stylesheet') {
+                            const href = el.getAttribute('href');
+                            if (requiredStyleHrefs.has(href)) return; // keep shared stylesheet
+                        }
+                        if (el.tagName === 'SCRIPT' && el.getAttribute('src')) {
+                            const src = el.getAttribute('src');
+                            if (requiredScriptSrcs.has(src)) return; // keep shared script
+                        }
+                        // safe to remove
+                        el.remove();
+                    });
+
+                    fadeIn();
+                    updateActiveSidebar(new URL(url, location.origin).pathname);
+
+                    // Signal that the DOM is ready for page-specific scripts
+                    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                        document.dispatchEvent(new Event('DOMContentLoaded'));
+                    // Optionally trigger custom event for page ready
+                    document.dispatchEvent(new Event('ajaxPageReady'));
+                    }
+
+                    // Navigation completed
+                    hideLoader();
+                    isNavigating = false;
+                });
             })
-            .catch(err => console.error('Navigation error:', err))
-            .finally(hideLoader);
+            .catch(err => {
+                console.error('Navigation error:', err);
+                hideLoader();
+                isNavigating = false;
+            })
     }
 
     // Intercept clicks on ajax links
