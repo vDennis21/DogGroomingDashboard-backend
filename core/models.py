@@ -23,6 +23,10 @@ class SoftDeleteMixin(models.Model):
         self.is_deleted = True
         self.deleted_at = timezone.now()
         self.save(update_fields=["is_deleted", "deleted_at"])
+    def soft_delete_with_children(self):
+        """Soft delete this object. Subclasses may override to cascade deletes."""
+        self.delete()
+
 # Create your models here.
 class Customer(SoftDeleteMixin, models.Model):
     """Customer model with soft-delete. Deleting a customer will also soft-delete their pets."""
@@ -48,11 +52,11 @@ class Customer(SoftDeleteMixin, models.Model):
             models.UniqueConstraint(fields=['phone'], condition=Q(is_deleted=False), name='uniq_active_customer_phone'),
         ]
 
-    def delete(self, using=None, keep_parents=False):
-        """Soft-delete customer and cascade soft-delete to all their pets."""
+    def soft_delete_with_children(self):
+        """Soft delete customer and cascade to all their pets."""
         for pet in self.pets.all():
-            pet.delete()
-        super().delete(using=using, keep_parents=keep_parents)
+            pet.soft_delete_with_children()
+        super(Customer, self).delete()
     
     def __str__(self):
         return self.name

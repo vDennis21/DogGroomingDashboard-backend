@@ -4,9 +4,14 @@ from .models import Customer, Pet, Visit, GroomingPrice, ServicePrice, GroomingS
 # Register your models here.
 @admin.register(Customer)
 class CustomerAdmin(admin.ModelAdmin):
-    list_display = ('name', 'email', 'phone', 'created_at')
+    # Include deletion flags in list and allow filtering
+    list_display = ('name', 'email', 'phone', 'is_deleted', 'deleted_at', 'created_at')
     search_fields = ('name', 'email', 'phone')
-    list_filter = ('created_at',)
+    list_filter = ('is_deleted', 'created_at')
+
+    def get_queryset(self, request):
+        # Use unrestricted manager so admin sees everything
+        return Customer.all_objects.all()
 
 @admin.register(Pet)
 class PetAdmin(admin.ModelAdmin):
