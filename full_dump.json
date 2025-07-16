@@ -1,0 +1,419 @@
+[
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$iY3OY0Ys7rVWgWTPKnaD8W$BkCCprajt7v5t0fMnwbEJsBpT2i84ahei8zJft94lqM=",
+    "last_login": "2025-07-16T03:30:16.121Z",
+    "is_superuser": true,
+    "username": "dennisv",
+    "first_name": "",
+    "last_name": "",
+    "email": "villalvirmata@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-04-22T06:01:32.693Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "3pxxhh3mi2q82v9txpcm8eit13cu14o4",
+  "fields": {
+    "session_data": ".eJxtkD1uwzAMRu-iOTAsiRKljN17BoMiqcZtGheRPQW5e2UgLRqgK3--98ibmWhbT9PW9DrNYo7GmsPfWiH-0MvekHe6vC0DL5f1OpdhHxke3Ta8LqLnl8fsU8CJ2qlvB2awXtFXH6JIzuJJIBQoGZAykI3JsUbI4qogabRjycUzFwQQ6KFnauvEW1uXz57btvI5tzYvF3O8mR8KFUycNLMWQctYy1jFYa4WxhSdjDmJL2MASNYmcZGi80RWXQLyvlPWZo4Wg-tLycfBosvZw8H8gvcvBbw_fL50_V8FManloN45GlFdoQRSXWJyXKqmfm-_3UroUtUKW8qhw8agysAgzyoIOEQXMqSD2ZG7hE_3-zdJF4lx:1uaO20:e9qdqbBrAGzNbz_4Yuk1Lgsu8sMVWwhAYyambU_ZSCA",
+    "expire_date": "2025-07-26T00:23:56.173Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "a7y0k4n3echqte84cv6vvk0cqebt3ebq",
+  "fields": {
+    "session_data": ".eJxVjMEOwiAQRP-FsyEtC5T16L3fQLawSNVAUtqT8d9tkx70NMm8N_MWnrY1-63x4ucorqIXl99uovDkcoD4oHKvMtSyLvMkD0WetMmxRn7dTvfvIFPL-9pgYoOD0gp0b9ECOXCdggTJ2MGhAUgRI7AhBUOHvWLXBc16imT3FJ8vo_E2zA:1uIJmA:NhaaCmOMy_9Yau95KlIVIP5pC0zCJVCNU9s7lMl2rnU",
+    "expire_date": "2025-06-06T04:12:54.396Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "cq3bmr5gtqxcur0hj1m5s938wxmiudcq",
+  "fields": {
+    "session_data": ".eJxVjMsOwiAQRf-FtSHAlJdL934DAWaQqoGktCvjv2uTLnR7zzn3xULc1hq2QUuYkZ2ZZKffLcX8oLYDvMd26zz3ti5z4rvCDzr4tSM9L4f7d1DjqN86WwNCWz8VWUQhqZNzyguwyZLPKFVJDrQRsZDR2gICFWkEOKMmzArY-wPJjTcf:1uFJbP:FNHJR3MbkssKOremRIXR4LlSuPHTqcd9Gv_qyerGQAM",
+    "expire_date": "2025-05-28T21:25:23.217Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ehnekxvgnh69xa9blnj6bfhtyw7puapi",
+  "fields": {
+    "session_data": ".eJxVjMsOwiAUBf-FtSFSLiAu3fsN5D6oVA0kpV0Z_12bdKHbMzPnpRKuS0lrz3OaRJ2VUYffjZAfuW5A7lhvTXOryzyR3hS9066vTfLzsrt_BwV7-daOGYzNwY7WeZEYxaKAI6AIASOg8aeBs4cowygBszdHimSZKQAIqPcH6pU4PA:1uRjzY:9eqLy0Cs9LXnn48medMTqZ6kXRiyzKAD6SCeaiibb0A",
+    "expire_date": "2025-07-02T04:01:40.005Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "fbra9kzkn0wdtqjnahpzjpsuztyza80d",
+  "fields": {
+    "session_data": ".eJxtkLtuwzAMRf9Fc2BYEimKGbv3GwxSj8ZtYheRPQX599qAUTRAFw583HPAhxlkXS7D2sp9GLM5G2tOf3sq6atM-yB_yvQxd2melvuo3b7SHdPWvc-5XN-O3ZeAi7TLdo0pgfWFfPUYcmbOXjKggjKQMIgN0aUSgLOrmaQE2yurT0kJIMMWepW2DGlty3zbctuqt7G1cZ7M-WEOCtji0PexVyHGLBCYagSPVGLtpVaIlVAjZ8aeOApIiRGKQi12qxtlaeZsCZ0LSI66sF87Pplf8P4lCM_D57ss_6skLtZBDQFzQPW0UbxQ1i25knNouVpnfWTxTn2NEX3EVGmzcsKKLyoOkTqGHq09mR25S_jwfP4A2lCH_g:1uaKMR:0ihRFWVhrGjXniTLqjQpRPCGWb3qIW6YBUDDDOcXAu0",
+    "expire_date": "2025-07-25T20:28:47.685Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "fi7e2e9tuzbh09jpxlcjavvji2xrbqeu",
+  "fields": {
+    "session_data": ".eJxtkLFuwzAMRP9Fc2BIlESJGbv3GwxRpBq3iV1EzhTk32sDQdEAXXnHe4e7m7Hc1tN463odJzFH48zh741L_dJ5F-SzzB_LUJd5vU487JbhqfbhfRE9vz29LwGn0k_bd6w1OK_JNx9RhEh8kRA5MIVUKBSHGapiIIEmqSg6y8S-Vk4hSNhCz6WvY731dblsuf3Gl6n3aZnN8W6eFFeyU45VEDIzoVqyIFGbpuJyhi1dIRFWDhQ4StaGWQgsscsttY2ydnN0KQJk6wkGQEK06WB-wftKkR7PPt-6_l8l2IiFBFFTAGnZq43KwBZqoiZZIGNisApOVb2XFhNzTpJANrC8Vtm2G5xFG8AdzM7cW3h6PH4AC5SJuw:1uaOBJ:CDx3rMVVi1TL9rHlr0zVLdzuSohWJmVDOP_PppkrpCs",
+    "expire_date": "2025-07-26T00:33:33.106Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "l5no4xuwz959wmqhfny4e4frhs8xok1n",
+  "fields": {
+    "session_data": ".eJxtkDFuwzAMRe-iOTBEiaKkjN17BoMi5cZtYheRMwW5e2UgKBqgK8n__gPvZuTbdhpvrV7HWc3RgDn8nRWWr7rsC_3k5WMdZF2261yG_WR4btvwvmo9vz1vXwAnbqeeDiIIvkY_-UCqOatnxVCwZIyckYGSk0qY1U0auRLYkosXKRFRsUPP3LZRbm1bL53bbuUytzaviznezbMF7BQgWSc5oCXfc6BiLccKySOTZBtTVZ6IyNmatXBlR4V8UgCwvWVr5ggxOBdzimEAF8AGOJjf4v1LIT2ePt91-18FO78ouAKSOAGL56qlfwBtF8y5EBOqKImdcNKAqmpjIBG2rqp_VaHgh9SRhHQwe-du4ePj8QNc04mO:1uaO2d:EG_LvoYP6TlJw6XTCTr892G7MXKoxUK6RFHeAMKyg8I",
+    "expire_date": "2025-07-26T00:24:35.126Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "m87qhyr3owhb0p0b9ht7hefopkb82k1i",
+  "fields": {
+    "session_data": ".eJxVjMsOwiAUBf-FtSFSLiAu3fsN5D6oVA0kpV0Z_12bdKHbMzPnpRKuS0lrz3OaRJ2VUYffjZAfuW5A7lhvTXOryzyR3hS9066vTfLzsrt_BwV7-daOGYzNwY7WeZEYxaKAI6AIASOg8aeBs4cowygBszdHimSZKQAIqPcH6pU4PA:1uSJUE:5YS2w18TYWv_Td0zn2OnGH2CcSfcYn3vuscEdcaOB0M",
+    "expire_date": "2025-07-03T17:55:42.936Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "t9gytp4nc20u3d8f74dsvvxfj07hg66g",
+  "fields": {
+    "session_data": ".eJxVjMEOwiAQRP-FsyEtC5T16L3fQLawSNVAUtqT8d9tkx70NMm8N_MWnrY1-63x4ucorqIXl99uovDkcoD4oHKvMtSyLvMkD0WetMmxRn7dTvfvIFPL-9pgYoOD0gp0b9ECOXCdggTJ2MGhAUgRI7AhBUOHvWLXBc16imT3FJ8vo_E2zA:1uQFaW:LHwEgGI9z3Iz9t0yxgu4v14Pgo6Yb0BJ-D0aTIoitw0",
+    "expire_date": "2025-06-28T01:21:40.717Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "wa80hkwaxjim7veahmrhmjlc1fkissyb",
+  "fields": {
+    "session_data": ".eJxVjMsOwiAUBf-FtSFSLiAu3fsN5D6oVA0kpV0Z_12bdKHbMzPnpRKuS0lrz3OaRJ2VUYffjZAfuW5A7lhvTXOryzyR3hS9066vTfLzsrt_BwV7-daOGYzNwY7WeZEYxaKAI6AIASOg8aeBs4cowygBszdHimSZKQAIqPcH6pU4PA:1ubsqW:LNOG-0ZWb4aCSMR6emdRD3fJV8eTYcsBpLfTVwH0X8c",
+    "expire_date": "2025-07-30T03:30:16.141Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "zgualq2iclo42xtbg6ccwl5q5ohalpvw",
+  "fields": {
+    "session_data": ".eJxVjMEOwiAQRP-FsyEtC5T16L3fQLawSNVAUtqT8d9tkx70NMm8N_MWnrY1-63x4ucorqIXl99uovDkcoD4oHKvMtSyLvMkD0WetMmxRn7dTvfvIFPL-9pgYoOD0gp0b9ECOXCdggTJ2MGhAUgRI7AhBUOHvWLXBc16imT3FJ8vo_E2zA:1uQFbH:1cy9KQYxIc_BnogJaGZXCs1ImO7dscB0zPedF2Ettn4",
+    "expire_date": "2025-06-28T01:22:27.085Z"
+  }
+},
+{
+  "model": "core.customer",
+  "pk": 57,
+  "fields": {
+    "name": "sdgsg",
+    "email": null,
+    "phone": "(234) 235-4234",
+    "second_phone": "",
+    "address": "",
+    "notes": "",
+    "avatar": "customer_avatars/IMG_4240.jpg",
+    "receive_promotions": true,
+    "receive_appointment_reminders": true,
+    "receive_appointment_confirmations": true,
+    "created_at": "2025-07-12T00:23:56.160Z",
+    "updated_at": "2025-07-12T00:23:56.160Z"
+  }
+},
+{
+  "model": "core.customer",
+  "pk": 59,
+  "fields": {
+    "name": "adfsdfsdf",
+    "email": null,
+    "phone": "(343) 424-2342",
+    "second_phone": "",
+    "address": "",
+    "notes": "",
+    "avatar": "customer_avatars/IMG_7848.jpg",
+    "receive_promotions": true,
+    "receive_appointment_reminders": true,
+    "receive_appointment_confirmations": true,
+    "created_at": "2025-07-12T00:33:12.261Z",
+    "updated_at": "2025-07-12T00:33:12.261Z"
+  }
+},
+{
+  "model": "core.pet",
+  "pk": 39,
+  "fields": {
+    "owner": 59,
+    "name": "w",
+    "species": "dog",
+    "breed": "Unknown",
+    "breed_uncertain": true,
+    "size_range": "20-30",
+    "fur_types": "",
+    "hair_color": "",
+    "avatar": "pet_avatars/IMG_6799.jpg",
+    "extra_notes": null,
+    "created_at": "2025-07-12T00:33:33.096Z",
+    "updated_at": "2025-07-12T00:33:33.096Z"
+  }
+},
+{
+  "model": "core.groomingservice",
+  "pk": 1,
+  "fields": {
+    "name": "Bath",
+    "description": "Basic bath service",
+    "display_order": 1,
+    "is_active": true,
+    "is_hidden": false,
+    "created_at": "2025-05-22T20:27:35.014Z",
+    "updated_at": "2025-07-11T05:57:02.718Z"
+  }
+},
+{
+  "model": "core.groomingservice",
+  "pk": 2,
+  "fields": {
+    "name": "Bath & Trim",
+    "description": "Bath with light trimm",
+    "display_order": 2,
+    "is_active": true,
+    "is_hidden": false,
+    "created_at": "2025-05-22T20:27:35.036Z",
+    "updated_at": "2025-07-11T05:57:02.731Z"
+  }
+},
+{
+  "model": "core.groomingservice",
+  "pk": 3,
+  "fields": {
+    "name": "Furminator",
+    "description": "De-shedding treatment",
+    "display_order": 3,
+    "is_active": true,
+    "is_hidden": false,
+    "created_at": "2025-05-22T20:27:35.047Z",
+    "updated_at": "2025-07-11T05:57:02.742Z"
+  }
+},
+{
+  "model": "core.groomingservice",
+  "pk": 43,
+  "fields": {
+    "name": "Full Grooming",
+    "description": "Bath & haircutdfg",
+    "display_order": 4,
+    "is_active": true,
+    "is_hidden": false,
+    "created_at": "2025-06-18T00:48:30.526Z",
+    "updated_at": "2025-07-11T05:57:02.752Z"
+  }
+},
+{
+  "model": "core.groomingservice",
+  "pk": 116,
+  "fields": {
+    "name": "Ear Cleaning",
+    "description": "Ears",
+    "display_order": 0,
+    "is_active": true,
+    "is_hidden": false,
+    "created_at": "2025-06-27T01:15:14.203Z",
+    "updated_at": "2025-07-11T05:57:02.762Z"
+  }
+},
+{
+  "model": "core.groomingservice",
+  "pk": 123,
+  "fields": {
+    "name": "Nail Clipping",
+    "description": "Nail trimming",
+    "display_order": 0,
+    "is_active": true,
+    "is_hidden": false,
+    "created_at": "2025-07-10T03:45:08.072Z",
+    "updated_at": "2025-07-11T05:57:02.773Z"
+  }
+},
+{
+  "model": "core.groomingprice",
+  "pk": 101,
+  "fields": {
+    "breed": "French Bulldog",
+    "species": "dog",
+    "size_range": "M",
+    "breed_image": "breed_images/IMG_6806.jpg",
+    "notes": "Size Range: 21-50 lbs, Fur Types: short",
+    "created_at": "2025-07-11T06:57:14.471Z",
+    "updated_at": "2025-07-11T06:57:14.471Z",
+    "bath_price": "45.00",
+    "bath_trim_price": null,
+    "furminator_price": "80.00",
+    "full_grooming_price": null,
+    "fur_type": "short"
+  }
+},
+{
+  "model": "core.groomingprice",
+  "pk": 102,
+  "fields": {
+    "breed": "Miniature Poodle",
+    "species": "dog",
+    "size_range": "S",
+    "breed_image": "breed_images/IMG_5708.jpg",
+    "notes": "Size Range: 11-20 lbs, Fur Types: medium, curly",
+    "created_at": "2025-07-11T06:57:56.069Z",
+    "updated_at": "2025-07-11T06:57:56.069Z",
+    "bath_price": "45.00",
+    "bath_trim_price": "65.00",
+    "furminator_price": "75.00",
+    "full_grooming_price": "85.00",
+    "fur_type": "medium, curly"
+  }
+},
+{
+  "model": "core.groomingprice",
+  "pk": 103,
+  "fields": {
+    "breed": "Yorkie",
+    "species": "dog",
+    "size_range": "S",
+    "breed_image": "breed_images/IMG_6563.jpg",
+    "notes": "Size Range: 11-20 lbs, Fur Types: long, wire, silky",
+    "created_at": "2025-07-11T07:01:41.421Z",
+    "updated_at": "2025-07-11T07:01:41.421Z",
+    "bath_price": "45.00",
+    "bath_trim_price": "65.00",
+    "furminator_price": "75.00",
+    "full_grooming_price": "85.00",
+    "fur_type": "long, wire, silky"
+  }
+},
+{
+  "model": "core.groomingprice",
+  "pk": 104,
+  "fields": {
+    "breed": "Golden Retriever",
+    "species": "dog",
+    "size_range": "L",
+    "breed_image": "breed_images/IMG_7848.jpg",
+    "notes": "Size Range: 51-90 lbs, Fur Types: medium, curly, double",
+    "created_at": "2025-07-11T07:02:26.542Z",
+    "updated_at": "2025-07-11T07:02:26.542Z",
+    "bath_price": "55.00",
+    "bath_trim_price": "70.00",
+    "furminator_price": "90.00",
+    "full_grooming_price": null,
+    "fur_type": "medium, curly, double"
+  }
+},
+{
+  "model": "core.serviceprice",
+  "pk": 3123,
+  "fields": {
+    "grooming_price": 101,
+    "service": 116,
+    "price": "12.00"
+  }
+},
+{
+  "model": "core.serviceprice",
+  "pk": 3124,
+  "fields": {
+    "grooming_price": 101,
+    "service": 123,
+    "price": "20.00"
+  }
+},
+{
+  "model": "core.serviceprice",
+  "pk": 3125,
+  "fields": {
+    "grooming_price": 102,
+    "service": 116,
+    "price": "12.00"
+  }
+},
+{
+  "model": "core.serviceprice",
+  "pk": 3126,
+  "fields": {
+    "grooming_price": 102,
+    "service": 123,
+    "price": "20.00"
+  }
+},
+{
+  "model": "core.serviceprice",
+  "pk": 3127,
+  "fields": {
+    "grooming_price": 103,
+    "service": 116,
+    "price": "12.00"
+  }
+},
+{
+  "model": "core.serviceprice",
+  "pk": 3128,
+  "fields": {
+    "grooming_price": 103,
+    "service": 123,
+    "price": "20.00"
+  }
+},
+{
+  "model": "core.serviceprice",
+  "pk": 3129,
+  "fields": {
+    "grooming_price": 104,
+    "service": 116,
+    "price": "15.00"
+  }
+},
+{
+  "model": "core.serviceprice",
+  "pk": 3130,
+  "fields": {
+    "grooming_price": 104,
+    "service": 123,
+    "price": "20.00"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 1,
+  "fields": {
+    "action_time": "2025-07-09T03:52:37.829Z",
+    "user": [
+      "dennisv"
+    ],
+    "content_type": [
+      "core",
+      "groomingprice"
+    ],
+    "object_id": "84",
+    "object_repr": "dfgdsffgsdg (Dog)",
+    "action_flag": 2,
+    "change_message": "[]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 2,
+  "fields": {
+    "action_time": "2025-07-11T23:57:27.412Z",
+    "user": [
+      "dennisv"
+    ],
+    "content_type": [
+      "core",
+      "customer"
+    ],
+    "object_id": "51",
+    "object_repr": "DFGDFGDFG",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Avatar\"]}}]"
+  }
+}
+]

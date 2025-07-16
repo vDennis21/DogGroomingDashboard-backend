@@ -9,10 +9,15 @@ class Migration(migrations.Migration):
         ('core', '0004_alter_customer_email'),
     ]
 
-    operations = [
-        migrations.RunSQL(
-            # Forward SQL - Remove unique constraint from email only
-            '''
+    def _forwards(apps, schema_editor):
+        """Drop unique constraint on Customer.email only when using SQLite."""
+        if schema_editor.connection.vendor != "sqlite":
+            # On PostgreSQL (or any non-SQLite backend) the previous schema
+            # changes are handled automatically, so this is a no-op.
+            return
+
+        schema_editor.execute(
+            """
             -- Create a new table without the unique constraint on email
             CREATE TABLE new_core_customer (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -29,23 +34,23 @@ class Migration(migrations.Migration):
                 created_at DATETIME NOT NULL,
                 updated_at DATETIME NOT NULL
             );
-            
-            -- Copy data from the old table to the new table
-            INSERT INTO new_core_customer 
-            SELECT id, name, email, phone, second_phone, address, notes, avatar, 
-                   receive_promotions, receive_appointment_reminders, 
-                   receive_appointment_confirmations, created_at, updated_at 
-            FROM core_customer;
-            
-            -- Drop the old table
+
+            INSERT INTO new_core_customer
+            SELECT id, name, email, phone, second_phone, address, notes, avatar,
+                   receive_promotions, receive_appointment_reminders,
+                   receive_appointment_confirmations, created_at, updated_at
+              FROM core_customer;
+
             DROP TABLE core_customer;
-            
-            -- Rename the new table to the original table name
+
             ALTER TABLE new_core_customer RENAME TO core_customer;
-            ''',
-            # Reverse SQL - Not really used but required
-            '''
-            SELECT 1;
-            '''
-        ),
+            """
+        )
+
+    def _reverse(apps, schema_editor):
+        # No-op reverse migration – original unique constraint already removed
+        pass
+
+    operations = [
+        migrations.RunPython(_forwards, reverse_code=_reverse),
     ]

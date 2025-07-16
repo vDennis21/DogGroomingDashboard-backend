@@ -1,0 +1,26 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+
+# Django stuff:
+*.log
+staticfiles/
+media/
+
+# Database
+*.sqlite3
+
+# Environment variables
+.env
+.env.*
+
+# VSCode settings
+.vscode/
+
+# Mac/Windows junk
+.DS_Store
+Thumbs.db
