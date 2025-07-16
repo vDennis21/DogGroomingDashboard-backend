@@ -2,11 +2,33 @@ from django.db import models
 from django.utils import timezone
 import os
 
+from django.db.models import Q
+
+class ActiveManager(models.Manager):
+    """Manager that returns only records that have not been soft-deleted."""
+    def get_queryset(self):
+        return super().get_queryset().filter(is_deleted=False)
+
+
+class SoftDeleteMixin(models.Model):
+    """Abstract base class that implements soft-delete behaviour via `is_deleted`."""
+    is_deleted = models.BooleanField(default=False)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        abstract = True
+
+    def delete(self, using=None, keep_parents=False):
+        """Soft-delete the record by flagging it instead of removing it."""
+        self.is_deleted = True
+        self.deleted_at = timezone.now()
+        self.save(update_fields=["is_deleted", "deleted_at"])
 # Create your models here.
-class Customer(models.Model):
+class Customer(SoftDeleteMixin, models.Model):
+    """Customer model with soft-delete. Deleting a customer will also soft-delete their pets."""
     name = models.CharField(max_length=100)
     email = models.EmailField(blank=True, null=True)
-    phone = models.CharField(max_length=20, unique=True)
+    phone = models.CharField(max_length=20)
     second_phone = models.CharField(max_length=20, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
@@ -16,11 +38,26 @@ class Customer(models.Model):
     receive_appointment_confirmations = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    # Managers
+    objects = ActiveManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['phone'], condition=Q(is_deleted=False), name='uniq_active_customer_phone'),
+        ]
+
+    def delete(self, using=None, keep_parents=False):
+        """Soft-delete customer and cascade soft-delete to all their pets."""
+        for pet in self.pets.all():
+            pet.delete()
+        super().delete(using=using, keep_parents=keep_parents)
     
     def __str__(self):
         return self.name
 
-class Pet(models.Model):
+class Pet(SoftDeleteMixin, models.Model):
     SPECIES_CHOICES = [
         ('dog', 'Dog'),
         ('cat', 'Cat'),
@@ -59,6 +96,10 @@ class Pet(models.Model):
     extra_notes = models.TextField(blank=True, null=True, help_text="Additional grooming notes for this pet")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    # Managers
+    objects = ActiveManager()
+    all_objects = models.Manager()
     
     def __str__(self):
         return f"{self.name} ({self.owner.name}'s {self.get_species_display()})"
@@ -134,7 +175,7 @@ class GroomingService(models.Model):
         verbose_name = 'Grooming Service'
         verbose_name_plural = 'Grooming Services'
 
-class GroomingPrice(models.Model):
+class GroomingPrice(SoftDeleteMixin, models.Model):
     breed = models.CharField(max_length=100)
     species = models.CharField(max_length=10, choices=Pet.SPECIES_CHOICES, default='dog')
     # Average size range for this breed (e.g. XS, S, M, L, XL)
@@ -143,6 +184,10 @@ class GroomingPrice(models.Model):
     notes = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    # Managers
+    objects = ActiveManager()
+    all_objects = models.Manager()
     
     # Legacy fields - kept for backward compatibility
     bath_price = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True, help_text="Price for bath only")
@@ -160,7 +205,9 @@ class GroomingPrice(models.Model):
         ordering = ['species', 'breed']
         verbose_name = 'Grooming Price'
         verbose_name_plural = 'Grooming Prices'
-        unique_together = ['breed', 'species']
+        constraints = [
+            models.UniqueConstraint(fields=['breed', 'species'], condition=Q(is_deleted=False), name='uniq_active_breed_species'),
+        ]
 
 class ServicePrice(models.Model):
     grooming_price = models.ForeignKey(GroomingPrice, on_delete=models.CASCADE, related_name='service_prices')
