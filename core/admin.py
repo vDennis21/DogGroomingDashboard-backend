@@ -34,10 +34,16 @@ class ServicePriceInline(admin.TabularInline):
 
 @admin.register(GroomingPrice)
 class GroomingPriceAdmin(admin.ModelAdmin):
-    list_display = ('breed', 'species', 'bath_price', 'bath_trim_price', 'furminator_price', 'full_grooming_price')
-    list_filter = ('species',)
+    list_display = (
+        'breed', 'species', 'bath_price', 'bath_trim_price', 'furminator_price',
+        'full_grooming_price', 'is_deleted', 'deleted_at', 'created_at'
+    )
+    list_filter = ('is_deleted', 'species')
     search_fields = ('breed',)
     inlines = [ServicePriceInline]
+
+    def get_queryset(self, request):
+        return GroomingPrice.all_objects.all()
 
 @admin.register(GroomingService)
 class GroomingServiceAdmin(admin.ModelAdmin):

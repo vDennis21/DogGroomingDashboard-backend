@@ -7,6 +7,38 @@ from .models import GroomingPrice
 
 User = get_user_model()
 
+from django.utils import timezone
+from .models import Customer, Pet, GroomingPrice
+
+class SoftDeleteTests(TestCase):
+
+    def test_delete_sets_flags_and_hides_from_default_manager(self):
+        customer = Customer.objects.create(name='Foo', phone='111')
+        customer.delete()  # Soft-delete via mixin
+        customer.refresh_from_db()
+        self.assertTrue(customer.is_deleted)
+        self.assertIsNotNone(customer.deleted_at)
+        # Default manager should exclude it
+        self.assertFalse(Customer.objects.filter(id=customer.id).exists())
+        # all_objects should still find it
+        self.assertTrue(Customer.all_objects.filter(id=customer.id).exists())
+
+    def test_duplicate_creation_after_soft_delete(self):
+        phone = '222'
+        Customer.objects.create(name='Bar', phone=phone)
+        Customer.objects.get(phone=phone).delete()  # soft-delete first record
+        # Should allow creating another with same phone
+        Customer.objects.create(name='Bar2', phone=phone)
+        self.assertEqual(Customer.all_objects.filter(phone=phone).count(), 2)
+
+    def test_groomingprice_duplicate_after_delete(self):
+        gp = GroomingPrice.objects.create(breed='Poodle', species='dog')
+        gp.delete()
+        # Should allow same breed/species again
+        GroomingPrice.objects.create(breed='Poodle', species='dog')
+        self.assertEqual(GroomingPrice.all_objects.filter(breed='Poodle', species='dog').count(), 2)
+
+
 class BreedAPITests(TestCase):
 
     def setUp(self):
