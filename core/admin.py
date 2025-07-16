@@ -15,9 +15,12 @@ class CustomerAdmin(admin.ModelAdmin):
 
 @admin.register(Pet)
 class PetAdmin(admin.ModelAdmin):
-    list_display = ('name', 'owner', 'species', 'breed')
-    list_filter = ('species',)
+    list_display = ('name', 'owner', 'species', 'breed', 'is_deleted', 'deleted_at', 'created_at')
+    list_filter = ('is_deleted', 'species')
     search_fields = ('name', 'breed', 'owner__name')
+
+    def get_queryset(self, request):
+        return Pet.all_objects.all()
 
 @admin.register(Visit)
 class VisitAdmin(admin.ModelAdmin):

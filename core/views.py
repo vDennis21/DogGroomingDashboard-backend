@@ -322,7 +322,7 @@ def delete_customer(request, customer_id):
             return redirect('customers')
 
         customer_name = customer.name
-        customer.delete()
+        customer.soft_delete_with_children()
         messages.success(request, f'Customer "{customer_name}" has been deleted successfully.')
         return redirect('customers')
 
@@ -533,7 +533,7 @@ def delete_pet(request, pet_id):
 
         customer_id = pet.owner.id
         pet_name = pet.name
-        pet.delete()
+        pet.soft_delete_with_children()
         messages.success(request, f'Pet "{pet_name}" has been deleted successfully.')
         return redirect('edit_customer', customer_id=customer_id)
 
@@ -1106,7 +1106,7 @@ def delete_breed(request, breed_id):
         ServicePrice.objects.filter(grooming_price=grooming_price).delete()
         
         # Delete the breed
-        grooming_price.delete()
+        grooming_price.soft_delete_with_children()
         
         return JsonResponse({
             'status': 'success',
