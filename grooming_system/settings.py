@@ -83,9 +83,9 @@ WSGI_APPLICATION = 'grooming_system.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME":     os.getenv("POSTGRES_DB", "proj1_db"),
+        "NAME":     os.getenv("POSTGRES_DB", "grooming_db"),
         "USER":     os.getenv("POSTGRES_USER", "postgres"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "Mapache21"),
         "HOST":     os.getenv("POSTGRES_HOST", "localhost"),
         "PORT":     os.getenv("POSTGRES_PORT", "5432"),
     }
